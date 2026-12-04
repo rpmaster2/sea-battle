@@ -1,4 +1,5 @@
 # Build and IDE by-products
+/SeaBattle.exe
 *.pdb
 *.suo
 *.user

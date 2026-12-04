@@ -1,0 +1,7 @@
+* text=auto
+*.cs text
+*.md text
+*.bat text eol=crlf
+*.png binary
+*.ico binary
+*.exe binary
