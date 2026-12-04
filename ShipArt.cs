@@ -16,6 +16,16 @@ namespace SeaBattle
         private const int Beam = 26;
         private static readonly Dictionary<string, Bitmap> Cache = new Dictionary<string, Bitmap>();
 
+        public static void ResetCache()
+        {
+            foreach (Bitmap bitmap in Cache.Values)
+            {
+                if (bitmap != null)
+                    bitmap.Dispose();
+            }
+            Cache.Clear();
+        }
+
         public static void DrawBoardShip(Graphics g, RectangleF rect, int size, bool horizontal, bool sunk, bool flip)
         {
             Bitmap sprite = GetSprite(size, horizontal, sunk, flip);
@@ -79,16 +89,16 @@ namespace SeaBattle
                 return;
 
             Color top = Ux.Blend(color, Color.White, hover ? 0.24f : 0.10f);
-            Color bottom = Ux.Blend(color, Ux.PanelSolid, hover ? 0.20f : 0.34f);
+            Color bottom = Ux.Blend(color, Ux.ShipDetail, hover ? 0.20f : 0.34f);
             using (GraphicsPath hull = HullPath(rect, 0.5f))
             {
                 using (LinearGradientBrush fill = new LinearGradientBrush(rect, top, bottom, 90.0f))
                     g.FillPath(fill, hull);
-                using (Pen edge = new Pen(Color.FromArgb(185, Ux.PanelSolid), 0.8f))
+                using (Pen edge = new Pen(Color.FromArgb(185, Ux.ShipDetail), 0.8f))
                     g.DrawPath(edge, hull);
             }
 
-            using (Pen center = new Pen(Color.FromArgb(75, Ux.PanelSolid), 0.7f))
+            using (Pen center = new Pen(Color.FromArgb(75, Ux.ShipDetail), 0.7f))
             {
                 g.DrawLine(center, rect.X + rect.Width * 0.17f, rect.Y + rect.Height / 2.0f,
                     rect.X + rect.Width * 0.82f, rect.Y + rect.Height / 2.0f);
@@ -98,7 +108,7 @@ namespace SeaBattle
             float bh = rect.Height * 0.46f;
             float bx = rect.X + rect.Width * (size == 1 ? 0.34f : 0.44f);
             RectangleF cabin = new RectangleF(bx, rect.Y + rect.Height / 2.0f - bh / 2.0f, bw, bh);
-            Ux.FillRoundGradient(g, cabin, 1.4f, Color.FromArgb(215, Ux.PanelSolid),
+            Ux.FillRoundGradient(g, cabin, 1.4f, Color.FromArgb(215, Ux.ShipDetail),
                 Color.FromArgb(160, 8, 24, 36));
             using (Pen pen = new Pen(Color.FromArgb(110, 210, 245, 243), 0.6f))
             {
@@ -111,9 +121,9 @@ namespace SeaBattle
                 float cx = rect.X + rect.Width * 0.72f;
                 float cy = rect.Y + rect.Height / 2.0f;
                 float r = Math.Max(1.5f, rect.Height * 0.13f);
-                using (SolidBrush turret = new SolidBrush(Color.FromArgb(170, Ux.PanelSolid)))
+                using (SolidBrush turret = new SolidBrush(Color.FromArgb(170, Ux.ShipDetail)))
                     g.FillEllipse(turret, cx - r, cy - r, r * 2, r * 2);
-                using (Pen barrel = new Pen(Color.FromArgb(150, Ux.PanelSolid), 0.8f))
+                using (Pen barrel = new Pen(Color.FromArgb(150, Ux.ShipDetail), 0.8f))
                     g.DrawLine(barrel, cx + r, cy, cx + r + rect.Height * 0.30f, cy);
             }
 
@@ -128,11 +138,11 @@ namespace SeaBattle
             {
                 using (SolidBrush fill = new SolidBrush(fillColor))
                     g.FillPath(fill, hull);
-                using (Pen edge = new Pen(Color.FromArgb(sunk ? 80 : 150, Ux.PanelSolid), 0.7f))
+                using (Pen edge = new Pen(Color.FromArgb(sunk ? 80 : 150, Ux.ShipDetail), 0.7f))
                     g.DrawPath(edge, hull);
             }
 
-            using (Pen center = new Pen(Color.FromArgb(sunk ? 50 : 80, Ux.PanelSolid), 0.55f))
+            using (Pen center = new Pen(Color.FromArgb(sunk ? 50 : 80, Ux.ShipDetail), 0.55f))
                 g.DrawLine(center, rect.X + rect.Width * 0.18f, rect.Y + rect.Height / 2.0f,
                     rect.X + rect.Width * 0.82f, rect.Y + rect.Height / 2.0f);
 
@@ -140,7 +150,7 @@ namespace SeaBattle
             {
                 float cabinW = Math.Max(2.0f, rect.Width * 0.16f);
                 float cabinH = rect.Height * 0.38f;
-                using (SolidBrush cabin = new SolidBrush(Color.FromArgb(sunk ? 80 : 130, Ux.PanelSolid)))
+                using (SolidBrush cabin = new SolidBrush(Color.FromArgb(sunk ? 80 : 130, Ux.ShipDetail)))
                     g.FillRectangle(cabin, rect.X + rect.Width * 0.44f,
                         rect.Y + rect.Height / 2.0f - cabinH / 2.0f, cabinW, cabinH);
             }
@@ -230,19 +240,35 @@ namespace SeaBattle
 
             if (sunk)
             {
-                hullTop = Color.FromArgb(255, 108, 62, 73);
-                hullBottom = Color.FromArgb(255, 43, 24, 32);
-                hullEdge = Color.FromArgb(180, 221, 126, 128);
-                deckTop = Color.FromArgb(255, 59, 35, 43);
-                deckBottom = Color.FromArgb(255, 31, 17, 24);
+                hullTop = Color.FromArgb(255, 112, 64, 74);
+                hullBottom = Color.FromArgb(255, 45, 25, 33);
+                hullEdge = Color.FromArgb(185, 220, 124, 128);
+                deckTop = Color.FromArgb(255, 62, 37, 45);
+                deckBottom = Color.FromArgb(255, 33, 18, 25);
                 deckEdge = Color.FromArgb(140, 13, 6, 9);
-                structureTop = Color.FromArgb(255, 92, 59, 67);
-                structureBottom = Color.FromArgb(255, 51, 32, 39);
+                structureTop = Color.FromArgb(255, 96, 62, 70);
+                structureBottom = Color.FromArgb(255, 53, 33, 40);
                 structureEdge = Color.FromArgb(165, 19, 9, 12);
-                metal = Color.FromArgb(255, 49, 28, 35);
-                metalLight = Color.FromArgb(255, 102, 63, 71);
+                metal = Color.FromArgb(255, 51, 29, 36);
+                metalLight = Color.FromArgb(255, 106, 66, 74);
                 dark = Color.FromArgb(255, 12, 6, 9);
                 accent = Color.FromArgb(255, 255, 128, 128);
+            }
+            else if (Ux.IsLight)
+            {
+                hullTop = Color.FromArgb(255, 70, 150, 160);
+                hullBottom = Color.FromArgb(255, 21, 92, 105);
+                hullEdge = Color.FromArgb(195, 8, 52, 62);
+                deckTop = Color.FromArgb(255, 22, 74, 86);
+                deckBottom = Color.FromArgb(255, 10, 48, 58);
+                deckEdge = Color.FromArgb(150, 4, 27, 34);
+                structureTop = Color.FromArgb(255, 255, 255, 255);
+                structureBottom = Color.FromArgb(255, 203, 227, 231);
+                structureEdge = Color.FromArgb(175, 50, 80, 92);
+                metal = Color.FromArgb(255, 24, 78, 90);
+                metalLight = Color.FromArgb(255, 104, 166, 174);
+                dark = Color.FromArgb(255, 6, 30, 38);
+                accent = Color.FromArgb(255, 178, 116, 24);
             }
             else
             {

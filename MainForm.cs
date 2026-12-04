@@ -35,10 +35,12 @@ namespace SeaBattle
         private FooterView footer;
         private ResultView resultView;
         private HelpView helpView;
+        private SettingsView settingsView;
 
         private Phase phase;
         private bool paused;
         private bool helpOpen;
+        private bool settingsOpen;
         private int pauseStart;
         private int battleStart;
         private int battleEnd;
@@ -60,8 +62,10 @@ namespace SeaBattle
         private Point lastDragScreen;
 
         private RectangleF helpRect;
+        private RectangleF settingsRect;
         private RectangleF phaseRect;
         private bool helpHover;
+        private bool settingsHover;
 
         private Bitmap backgroundCache;
 
@@ -71,23 +75,7 @@ namespace SeaBattle
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            // Dark window chrome on Windows 10/11. On Windows XP dwmapi.dll
-            // is absent, so the call is silently ignored.
-            try
-            {
-                int enabled = 1;
-                if (DwmSetWindowAttribute(Handle, 20, ref enabled, 4) != 0)
-                    DwmSetWindowAttribute(Handle, 19, ref enabled, 4);
-                int caption = unchecked((int)0x00301E0A); // #0A1E30, COLORREF
-                DwmSetWindowAttribute(Handle, 35, ref caption, 4);
-                int text = unchecked((int)0x00FCF5E7); // #E7F5FC
-                DwmSetWindowAttribute(Handle, 36, ref text, 4);
-                int border = unchecked((int)0x00573B17); // #173B57
-                DwmSetWindowAttribute(Handle, 34, ref border, 4);
-            }
-            catch
-            {
-            }
+            ApplyWindowChrome();
         }
 
         public MainForm()
@@ -105,7 +93,7 @@ namespace SeaBattle
             gameTimer.Tick += new EventHandler(gameTimer_Tick);
 
             AutoScaleMode = AutoScaleMode.None;
-            Text = "Морской бой — классическая дуэль";
+            Text = Loc.T("app.window_title");
             BackColor = Ux.BgTop;
             ClientSize = new Size(980, 680);
             MinimumSize = new Size(956, 690);
@@ -138,10 +126,10 @@ namespace SeaBattle
             boardPlayer = new BoardView(playerBoard, false);
             boardEnemy = new BoardView(enemyBoard, true);
 
-            boardPlayer.Title = "ВАШ ФЛОТ";
-            boardPlayer.Subtitle = "ЛИНИЯ ОБОРОНЫ";
-            boardEnemy.Title = "ФЛОТ ПРОТИВНИКА";
-            boardEnemy.Subtitle = "СЕКТОР ПОИСКА";
+            boardPlayer.Title = Loc.T("board.your_fleet");
+            boardPlayer.Subtitle = Loc.T("board.defense_line");
+            boardEnemy.Title = Loc.T("board.enemy_fleet");
+            boardEnemy.Subtitle = Loc.T("board.search_sector");
 
             boardPlayer.CellClicked += new EventHandler<CellEventArgs>(boardPlayer_CellClicked);
             boardPlayer.ShipPicked += new EventHandler<ShipPickedEventArgs>(boardPlayer_ShipPicked);
@@ -161,11 +149,16 @@ namespace SeaBattle
             helpView = new HelpView();
             helpView.CloseRequested += new EventHandler(helpView_CloseRequested);
 
+            settingsView = new SettingsView();
+            settingsView.CloseRequested += new EventHandler(settingsView_CloseRequested);
+            settingsView.OptionRequested += new SettingsView.OptionRequestedHandler(settingsView_OptionRequested);
+
             Controls.Add(boardPlayer);
             Controls.Add(boardEnemy);
             Controls.Add(footer);
             Controls.Add(resultView);
             Controls.Add(helpView);
+            Controls.Add(settingsView);
         }
 
         private Rectangle ContentRect
@@ -192,14 +185,14 @@ namespace SeaBattle
             boardEnemy.Bounds = new Rectangle(c.X + 464, c.Y + 66, 388, 448);
             footer.Bounds = new Rectangle(c.X, c.Y + 526, 900, 100);
 
-            int overlayY = c.Y + 62;
-            int overlayH = c.Bottom - overlayY;
-            if (overlayH < 100) overlayH = 100;
-            resultView.Bounds = new Rectangle(c.X, overlayY, 900, overlayH);
-            helpView.Bounds = new Rectangle(c.X, overlayY, 900, overlayH);
+            Rectangle overlayBounds = new Rectangle(0, 0, ClientSize.Width, ClientSize.Height);
+            resultView.Bounds = overlayBounds;
+            helpView.Bounds = overlayBounds;
+            settingsView.Bounds = overlayBounds;
 
             helpRect = new RectangleF(c.Right - 38, c.Y + 17, 32, 32);
-            phaseRect = new RectangleF(c.Right - 38 - 12 - 158, c.Y + 18, 158, 30);
+            settingsRect = new RectangleF(c.Right - 80, c.Y + 17, 32, 32);
+            phaseRect = new RectangleF(c.Right - 80 - 12 - 158, c.Y + 18, 158, 30);
         }
 
         private static int Now
@@ -276,7 +269,7 @@ namespace SeaBattle
                 }
             }
 
-            using (SolidBrush fill = new SolidBrush(Color.FromArgb(14, 42, 61)))
+            using (SolidBrush fill = new SolidBrush(Ux.LogoFill))
                 g.FillEllipse(fill, iconCx - 21, iconCy - 21, 42, 42);
             using (Pen ring = new Pen(Color.FromArgb(130, accent), 1.0f))
             {
@@ -301,18 +294,18 @@ namespace SeaBattle
             }
 
             using (SolidBrush brush = new SolidBrush(Ux.Ink))
-                g.DrawString("МОРСКОЙ БОЙ", Ux.Display(20.0f, FontStyle.Bold), brush,
+                g.DrawString(Loc.T("app.header_title"), Ux.Display(20.0f, FontStyle.Bold), brush,
                     c.X + 58, c.Y + 5, Ux.FmtTypographic);
-            Ux.DrawSpaced(g, "КЛАССИЧЕСКАЯ МОРСКАЯ ДУЭЛЬ", Ux.Body(6.6f, FontStyle.Bold),
+            Ux.DrawSpaced(g, Loc.T("app.header_subtitle"), Ux.Body(6.6f, FontStyle.Bold),
                 Ux.TextFaint, c.X + 60, c.Y + 40, 1.65f);
 
-            using (Pen divider = new Pen(Color.FromArgb(30, 71, 128, 155), 1.0f))
+            using (Pen divider = new Pen(Ux.Divider, 1.0f))
                 g.DrawLine(divider, c.X, c.Y + 61, c.Right, c.Y + 61);
 
             Color dotColor;
             string phaseLabel = PhaseLabel(out dotColor);
-            Ux.FillRound(g, phaseRect, 15.0f, Color.FromArgb(15, 39, 57));
-            Ux.StrokeRound(g, phaseRect, 15.0f, Color.FromArgb(38, 77, 104), 1.0f);
+            Ux.FillRound(g, phaseRect, 15.0f, Ux.ChipFill);
+            Ux.StrokeRound(g, phaseRect, 15.0f, Ux.ChipBorder, 1.0f);
             using (SolidBrush dotGlow = new SolidBrush(Color.FromArgb(30, dotColor)))
                 g.FillEllipse(dotGlow, phaseRect.X + 13, phaseRect.Y + 10, 10, 10);
             using (SolidBrush dot = new SolidBrush(dotColor))
@@ -322,40 +315,62 @@ namespace SeaBattle
 
             if (helpHover)
                 Ux.Glow(g, helpRect, 16.0f, Ux.Accent, 5, 75);
-            Ux.FillRound(g, helpRect, 16.0f, Color.FromArgb(15, 39, 57));
-            Ux.StrokeRound(g, helpRect, 16.0f, helpHover ? Color.FromArgb(160, Ux.Accent) : Color.FromArgb(42, 82, 110), 1.0f);
+            Ux.FillRound(g, helpRect, 16.0f, Ux.ChipFill);
+            Ux.StrokeRound(g, helpRect, 16.0f, helpHover ? Color.FromArgb(160, Ux.Accent) : Ux.ChipBorder, 1.0f);
             using (SolidBrush question = new SolidBrush(helpHover ? Ux.AccentSoft : Ux.TextSoft))
                 g.DrawString("?", Ux.Display(10.5f, FontStyle.Bold), question, helpRect, Ux.FmtCenter);
+
+            if (settingsHover)
+                Ux.Glow(g, settingsRect, 16.0f, Ux.Accent, 5, 75);
+            Ux.FillRound(g, settingsRect, 16.0f, Ux.ChipFill);
+            Ux.StrokeRound(g, settingsRect, 16.0f, settingsHover ? Color.FromArgb(160, Ux.Accent) : Ux.ChipBorder, 1.0f);
+            float gearCx = settingsRect.X + settingsRect.Width / 2.0f;
+            float gearCy = settingsRect.Y + settingsRect.Height / 2.0f;
+            Color gearColor = settingsHover ? Ux.AccentSoft : Ux.TextSoft;
+            using (Pen gear = new Pen(gearColor, 1.2f))
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    double a = i * Math.PI / 4.0;
+                    float x1 = gearCx + (float)Math.Cos(a) * 7.0f;
+                    float y1 = gearCy + (float)Math.Sin(a) * 7.0f;
+                    float x2 = gearCx + (float)Math.Cos(a) * 10.0f;
+                    float y2 = gearCy + (float)Math.Sin(a) * 10.0f;
+                    g.DrawLine(gear, x1, y1, x2, y2);
+                }
+                g.DrawEllipse(gear, gearCx - 7.0f, gearCy - 7.0f, 14.0f, 14.0f);
+                g.DrawEllipse(gear, gearCx - 3.0f, gearCy - 3.0f, 6.0f, 6.0f);
+            }
         }
 
         private string PhaseLabel(out Color dotColor)
         {
-            if (helpOpen)
+            if (helpOpen || settingsOpen)
             {
                 dotColor = Ux.Amber;
-                return "ПАУЗА";
+                return Loc.T("app.phase.paused");
             }
             if (resultView != null && resultView.Visible)
             {
                 dotColor = Ux.TextDim;
-                return "ЗАВЕРШЕНО";
+                return Loc.T("app.phase.finished");
             }
             switch (phase)
             {
                 case Phase.PlayerTurn:
                     dotColor = Ux.Accent;
-                    return "ВАШ ХОД";
+                    return Loc.T("app.phase.player");
                 case Phase.AiThinking:
                 case Phase.AiAiming:
                 case Phase.AiAfterShot:
                     dotColor = Ux.Coral;
-                    return "ХОД ИИ";
+                    return Loc.T("app.phase.ai");
                 case Phase.GameOver:
                     dotColor = Ux.TextDim;
-                    return "ЗАВЕРШЕНО";
+                    return Loc.T("app.phase.finished");
                 default:
                     dotColor = Ux.Amber;
-                    return "РАССТАНОВКА";
+                    return Loc.T("app.phase.placement");
             }
         }
 
@@ -370,6 +385,7 @@ namespace SeaBattle
             CancelDrag(true);
             paused = false;
             helpOpen = false;
+            settingsOpen = false;
             pauseStart = 0;
             battleStart = 0;
             battleEnd = 0;
@@ -383,6 +399,7 @@ namespace SeaBattle
             lastAiY = -1;
 
             helpView.Close();
+            settingsView.Close();
             resultView.HideResult();
             boardPlayer.Visible = true;
             boardEnemy.Visible = true;
@@ -411,6 +428,7 @@ namespace SeaBattle
             footer.ArmNewGame(false);
             RefreshPlacementUi();
             UpdateInteractivity();
+            ApplyLanguageUi();
             InvalidateHeader();
             Invalidate();
         }
@@ -441,21 +459,21 @@ namespace SeaBattle
             bool complete = placed >= 10;
             string hint;
             if (dragging)
-                hint = "R / ПКМ — поворот · отпустите корабль на поле";
+                hint = Loc.T("placement.hint_drag");
             else if (complete)
-                hint = "Флот готов. Нажмите «В бой».";
+                hint = Loc.T("placement.hint_ready");
             else
-                hint = "Перетащите корабли из дока · R / ПКМ — поворот";
+                hint = Loc.T("placement.hint_default");
 
             footer.Mode = FooterView.FooterMode.Placement;
             footer.SetPlacement(remaining, dragging ? dragSize : 0, complete, hint);
 
             boardPlayer.CountText = placed.ToString() + " / 10";
-            boardPlayer.FooterLeft = "РАЗМЕЩЕНО: " + placed.ToString() + " / 10";
-            boardPlayer.FooterRight = "ОСТАЛОСЬ: " + (10 - placed).ToString();
+            boardPlayer.FooterLeft = Loc.F("board.placed", placed);
+            boardPlayer.FooterRight = Loc.F("board.left", 10 - placed);
             boardEnemy.CountText = "10 / 10";
-            boardEnemy.FooterLeft = "СЕКТОР ЗАКРЫТ";
-            boardEnemy.FooterRight = "ОЖИДАНИЕ БОЯ";
+            boardEnemy.FooterLeft = Loc.T("board.sector_closed");
+            boardEnemy.FooterRight = Loc.T("board.awaiting");
         }
 
         private void StartBattle()
@@ -464,7 +482,7 @@ namespace SeaBattle
             if (playerBoard.Ships.Count != 10)
             {
                 if (phase == Phase.Placement)
-                    footer.SetPlacementHint("Сначала расставьте все корабли.");
+                    footer.SetPlacementHint(Loc.T("placement.place_all"));
                 return;
             }
 
@@ -487,7 +505,7 @@ namespace SeaBattle
             footer.Mode = FooterView.FooterMode.Battle;
             footer.ArmNewGame(false);
             confirmUntil = 0;
-            SetPlayerTurnStatus("Выберите цель в секторе противника.");
+            SetPlayerTurnStatus(Loc.T("status.choose_target"));
             UpdateBattleUi();
             UpdateInteractivity();
             InvalidateHeader();
@@ -495,7 +513,7 @@ namespace SeaBattle
 
         private void SetPlayerTurnStatus(string hint)
         {
-            footer.SetBattleStatus("Ваш ход", hint, StatusTone.Player);
+            footer.SetBattleStatus(Loc.T("status.your_turn"), hint, StatusTone.Player);
         }
 
         private void UpdateBattleUi()
@@ -504,20 +522,20 @@ namespace SeaBattle
             int enemyAlive = enemyBoard.ShipsRemaining;
             boardPlayer.CountText = playerAlive.ToString() + " / 10";
             boardEnemy.CountText = enemyAlive.ToString() + " / 10";
-            boardPlayer.FooterLeft = "ПОТЕРИ: " + (10 - playerAlive).ToString() + " / 10";
-            boardPlayer.FooterRight = "ТОЧНОСТЬ ИИ: " + Ux.Percent(enemyStats.Accuracy);
-            boardEnemy.FooterLeft = "ВЫСТРЕЛОВ: " + playerStats.Shots.ToString();
-            boardEnemy.FooterRight = "ТОЧНОСТЬ: " + Ux.Percent(playerStats.Accuracy);
+            boardPlayer.FooterLeft = Loc.F("board.losses", 10 - playerAlive);
+            boardPlayer.FooterRight = Loc.F("board.ai_accuracy", Ux.Percent(enemyStats.Accuracy));
+            boardEnemy.FooterLeft = Loc.F("board.shots", playerStats.Shots);
+            boardEnemy.FooterRight = Loc.F("board.accuracy", Ux.Percent(playerStats.Accuracy));
         }
 
         private void UpdateInteractivity()
         {
-            bool shoot = phase == Phase.PlayerTurn && !paused && !helpOpen && !resultView.Visible;
+            bool shoot = phase == Phase.PlayerTurn && !paused && !helpOpen && !settingsOpen && !resultView.Visible;
             boardEnemy.Interactive = shoot;
             boardEnemy.ShowHover = shoot;
             boardPlayer.Interactive = false;
             boardPlayer.ShowHover = phase == Phase.Placement && !paused && !resultView.Visible;
-            boardPlayer.PlacementMode = phase == Phase.Placement && !resultView.Visible;
+            boardPlayer.PlacementMode = phase == Phase.Placement && !paused && !resultView.Visible;
         }
 
         private void boardEnemy_CellClicked(object sender, CellEventArgs e)
@@ -528,7 +546,7 @@ namespace SeaBattle
             Point p = e.Cell;
             if (!enemyBoard.IsUnknown(p.X, p.Y))
             {
-                footer.SetBattleStatus("Клетка уже обстреляна", "Выберите другую клетку.", StatusTone.Neutral);
+                footer.SetBattleStatus(Loc.T("status.already_shot"), Loc.T("status.choose_another"), StatusTone.Neutral);
                 return;
             }
 
@@ -548,24 +566,24 @@ namespace SeaBattle
             if (enemyBoard.AllSunk)
             {
                 if (result == ShotResult.Sunk)
-                    footer.SetBattleStatus("Корабль противника потоплен", "Последний корабль уничтожен.", StatusTone.Success);
+                    footer.SetBattleStatus(Loc.T("status.enemy_ship_sunk"), Loc.T("status.last_ship"), StatusTone.Success);
                 EndGame(true);
                 return;
             }
 
             if (result == ShotResult.Miss)
             {
-                footer.SetBattleStatus("Мимо (" + coord + ")", "Ход переходит к противнику.", StatusTone.Enemy);
-                BeginAiThinking("Мимо (" + coord + "). Противник выбирает цель...", 780);
+                footer.SetBattleStatus(Loc.F("status.miss", coord), Loc.T("status.turn_to_enemy"), StatusTone.Enemy);
+                BeginAiThinking(Loc.F("status.miss_enemy_choosing", coord), 780);
             }
             else if (result == ShotResult.Sunk)
             {
-                footer.SetBattleStatus("Корабль противника потоплен", "Попадание в " + coord + ". Стреляйте ещё.", StatusTone.Success);
+                footer.SetBattleStatus(Loc.T("status.enemy_ship_sunk"), Loc.F("status.hit_fire_again", coord), StatusTone.Success);
                 InvalidateHeader();
             }
             else
             {
-                footer.SetBattleStatus("Попадание в " + coord, "Стреляйте ещё — ход остаётся у вас.", StatusTone.Player);
+                footer.SetBattleStatus(Loc.F("status.hit", coord), Loc.T("status.fire_again"), StatusTone.Player);
             }
         }
 
@@ -621,7 +639,7 @@ namespace SeaBattle
             Capture = true;
             UpdateDrag(screenPoint);
             RefreshPlacementUi();
-            footer.SetPlacementHint("R / ПКМ — поворот · отпустите корабль на поле");
+            footer.SetPlacementHint(Loc.T("placement.hint_drag"));
             InvalidateHeader();
         }
 
@@ -632,7 +650,7 @@ namespace SeaBattle
             if (!boardPlayer.CellAtScreen(screenPoint, out cell))
             {
                 boardPlayer.ClearPreview();
-                footer.SetPlacementHint("Отпустите на поле, чтобы разместить корабль · R / ПКМ — поворот");
+                footer.SetPlacementHint(Loc.T("placement.drop_on_board"));
                 return;
             }
 
@@ -651,8 +669,9 @@ namespace SeaBattle
 
             bool valid = playerBoard.CanPlace(cell.X, cell.Y, dragSize, dragHorizontal);
             boardPlayer.SetPreview(dragSize, dragHorizontal, cell, valid);
-            footer.SetPlacementHint((valid ? "Можно поставить" : "Здесь занято") + " · " +
-                Board.Coord(cell.X, cell.Y) + " · R / ПКМ — поворот");
+            footer.SetPlacementHint(valid
+                ? Loc.F("placement.valid", Board.Coord(cell.X, cell.Y))
+                : Loc.F("placement.occupied", Board.Coord(cell.X, cell.Y)));
         }
 
         private void ToggleDragRotation()
@@ -715,9 +734,9 @@ namespace SeaBattle
 
             RefreshPlacementUi();
             if (invalidInside && !placedNew)
-                footer.SetPlacementHint("Здесь корабль не помещается. Попробуйте другое место.");
+                footer.SetPlacementHint(Loc.T("placement.no_fit"));
             else if (!canceled && !inside && original != null)
-                footer.SetPlacementHint("Корабль возвращён в док.");
+                footer.SetPlacementHint(Loc.T("placement.returned"));
             InvalidateHeader();
         }
 
@@ -737,7 +756,7 @@ namespace SeaBattle
             playerBoard.Randomize(FleetSizes, rng);
             boardPlayer.ClearEffects();
             RefreshPlacementUi();
-            footer.SetPlacementHint("Случайная расстановка готова. Можно начинать бой.");
+            footer.SetPlacementHint(Loc.T("placement.random_done"));
         }
 
         private void footer_ClearRequested(object sender, EventArgs e)
@@ -748,7 +767,7 @@ namespace SeaBattle
             playerBoard.Clear();
             boardPlayer.ClearEffects();
             RefreshPlacementUi();
-            footer.SetPlacementHint("Поле очищено. Перетащите корабли из дока.");
+            footer.SetPlacementHint(Loc.T("placement.cleared"));
         }
 
         private void footer_StartRequested(object sender, EventArgs e)
@@ -790,7 +809,7 @@ namespace SeaBattle
             boardEnemy.Interactive = false;
             boardEnemy.ShowHover = false;
             boardPlayer.ClearTarget();
-            footer.SetBattleStatus("Противник анализирует сектор", hint, StatusTone.Enemy);
+            footer.SetBattleStatus(Loc.T("status.ai_scanning"), hint, StatusTone.Enemy);
             InvalidateHeader();
         }
 
@@ -804,8 +823,8 @@ namespace SeaBattle
             boardPlayer.SetTarget(target);
             phase = Phase.AiAiming;
             aiNextAt = Now + 470;
-            footer.SetBattleStatus("Противник целится в " + Board.Coord(target.X, target.Y),
-                "Залп через мгновение...", StatusTone.Enemy);
+            footer.SetBattleStatus(Loc.F("status.ai_aiming", Board.Coord(target.X, target.Y)),
+                Loc.T("status.incoming_salvo"), StatusTone.Enemy);
             InvalidateHeader();
         }
 
@@ -825,7 +844,7 @@ namespace SeaBattle
             {
                 phase = Phase.PlayerTurn;
                 UpdateInteractivity();
-                SetPlayerTurnStatus("Выберите цель в секторе противника.");
+                SetPlayerTurnStatus(Loc.T("status.choose_target"));
                 return;
             }
 
@@ -843,20 +862,20 @@ namespace SeaBattle
             string coord = Board.Coord(aiTargetX, aiTargetY);
             if (result == ShotResult.Sunk)
             {
-                footer.SetBattleStatus("Ваш корабль потоплен (" + coord + ")",
-                    "Противник стреляет ещё раз.", StatusTone.Enemy);
+                footer.SetBattleStatus(Loc.F("status.your_ship_sunk", coord),
+                    Loc.T("status.enemy_fires_again"), StatusTone.Enemy);
                 aiNextAt = Now + 1100;
             }
             else if (result == ShotResult.Hit)
             {
-                footer.SetBattleStatus("Попадание в ваш корабль (" + coord + ")",
-                    "Противник стреляет ещё раз.", StatusTone.Enemy);
+                footer.SetBattleStatus(Loc.F("status.your_ship_hit", coord),
+                    Loc.T("status.enemy_fires_again"), StatusTone.Enemy);
                 aiNextAt = Now + 950;
             }
             else
             {
-                footer.SetBattleStatus("Противник промахнулся (" + coord + ")",
-                    "Ход возвращается к вам.", StatusTone.Enemy);
+                footer.SetBattleStatus(Loc.F("status.enemy_missed", coord),
+                    Loc.T("status.your_turn_again"), StatusTone.Enemy);
                 aiNextAt = Now + 900;
             }
             phase = Phase.AiAfterShot;
@@ -874,14 +893,14 @@ namespace SeaBattle
             }
             if (aiHitLast)
             {
-                BeginAiThinking("Противник стреляет ещё раз.", 620);
+                BeginAiThinking(Loc.T("status.enemy_keeps_firing"), 620);
             }
             else
             {
                 phase = Phase.PlayerTurn;
                 string hint = lastAiX >= 0
-                    ? "Противник промахнулся (" + Board.Coord(lastAiX, lastAiY) + "). Выберите цель."
-                    : "Выберите цель в секторе противника.";
+                    ? Loc.F("status.enemy_missed_turn", Board.Coord(lastAiX, lastAiY))
+                    : Loc.T("status.choose_target");
                 SetPlayerTurnStatus(hint);
                 UpdateInteractivity();
                 InvalidateHeader();
@@ -915,11 +934,11 @@ namespace SeaBattle
             boardPlayer.ClearTarget();
             if (victory)
             {
-                footer.SetBattleStatus("Флот противника уничтожен", "Партия завершена. Победа!", StatusTone.Success);
+                footer.SetBattleStatus(Loc.T("status.enemy_fleet_destroyed"), Loc.T("status.victory"), StatusTone.Success);
             }
             else
             {
-                footer.SetBattleStatus("Ваш флот уничтожен", "Партия завершена. Поражение.", StatusTone.Enemy);
+                footer.SetBattleStatus(Loc.T("status.your_fleet_destroyed"), Loc.T("status.defeat"), StatusTone.Enemy);
             }
             UpdateBattleUi();
             UpdateInteractivity();
@@ -980,7 +999,7 @@ namespace SeaBattle
 
         private void ShowHelp()
         {
-            if (helpOpen || resultView.Visible)
+            if (helpOpen || settingsOpen || resultView.Visible)
                 return;
             CancelDrag(true);
             helpOpen = true;
@@ -997,24 +1016,14 @@ namespace SeaBattle
         {
             if (!helpOpen)
                 return;
-            int now = Now;
-            int shift = unchecked(now - pauseStart);
-            if (shift < 0) shift = 0;
-            if (battleStart != 0 && battleEnd == 0)
-                battleStart += shift;
-            if (battleEnd != 0)
-                battleEnd += shift;
-            if (aiNextAt != 0)
-                aiNextAt += shift;
-            if (gameOverAt != 0 && resultQueued)
-                gameOverAt += shift;
-
+            ShiftTimerState();
             paused = false;
             helpOpen = false;
             helpView.Close();
             boardPlayer.Visible = true;
             boardEnemy.Visible = true;
             footer.Visible = true;
+            ApplyLanguageUi();
             UpdateInteractivity();
             InvalidateHeader();
             Invalidate();
@@ -1027,10 +1036,197 @@ namespace SeaBattle
 
         private void ToggleHelp()
         {
+            if (settingsOpen || resultView.Visible)
+                return;
             if (helpOpen)
                 CloseHelp();
             else
                 ShowHelp();
+        }
+
+        private void ShowSettings()
+        {
+            if (settingsOpen || helpOpen || resultView.Visible)
+                return;
+            CancelDrag(true);
+            settingsOpen = true;
+            paused = true;
+            pauseStart = Now;
+            boardPlayer.Visible = false;
+            boardEnemy.Visible = false;
+            footer.Visible = false;
+            settingsView.Open();
+            InvalidateHeader();
+        }
+
+        private void CloseSettings()
+        {
+            if (!settingsOpen)
+                return;
+            ShiftTimerState();
+            paused = false;
+            settingsOpen = false;
+            settingsView.Close();
+            boardPlayer.Visible = true;
+            boardEnemy.Visible = true;
+            footer.Visible = true;
+            ApplyLanguageUi();
+            UpdateInteractivity();
+            InvalidateHeader();
+            Invalidate();
+        }
+
+        private void ToggleSettings()
+        {
+            if (resultView.Visible || helpOpen)
+                return;
+            if (settingsOpen)
+                CloseSettings();
+            else
+                ShowSettings();
+        }
+
+        private void settingsView_CloseRequested(object sender, EventArgs e)
+        {
+            CloseSettings();
+        }
+
+        private void settingsView_OptionRequested(object sender, string option)
+        {
+            if (option == "en" || option == "ru")
+            {
+                Loc.SetLanguage(option);
+                AppSettings.Language = option;
+                AppSettings.Save();
+                ApplyLanguageUi();
+                settingsView.Invalidate();
+                InvalidateHeader();
+            }
+            else if (option == "dark" || option == "light")
+            {
+                bool light = option == "light";
+                if (Ux.IsLight != light)
+                {
+                    Ux.ApplyTheme(light);
+                    AppSettings.Theme = light ? "light" : "dark";
+                    AppSettings.Save();
+                    ApplyThemeUi();
+                }
+            }
+        }
+
+        private void ShiftTimerState()
+        {
+            int now = Now;
+            int shift = unchecked(now - pauseStart);
+            if (shift < 0) shift = 0;
+            if (battleStart != 0 && battleEnd == 0)
+                battleStart += shift;
+            if (battleEnd != 0)
+                battleEnd += shift;
+            if (aiNextAt != 0)
+                aiNextAt += shift;
+            if (gameOverAt != 0 && resultQueued)
+                gameOverAt += shift;
+        }
+
+        private void ApplyLanguageUi()
+        {
+            Text = Loc.T("app.window_title");
+            if (boardPlayer != null)
+            {
+                boardPlayer.Title = Loc.T("board.your_fleet");
+                boardPlayer.Subtitle = Loc.T("board.defense_line");
+                boardEnemy.Title = Loc.T("board.enemy_fleet");
+                boardEnemy.Subtitle = Loc.T("board.search_sector");
+            }
+            if (footer != null)
+                footer.ApplyLanguage();
+
+            if (phase == Phase.Placement)
+            {
+                RefreshPlacementUi();
+            }
+            else
+            {
+                UpdateBattleUi();
+                if (!resultView.Visible)
+                {
+                    if (phase == Phase.PlayerTurn)
+                    {
+                        SetPlayerTurnStatus(Loc.T("status.choose_target"));
+                    }
+                    else if (phase == Phase.AiThinking || phase == Phase.AiAiming || phase == Phase.AiAfterShot)
+                    {
+                        footer.SetBattleStatus(Loc.T("status.ai_scanning"),
+                            Loc.T("status.enemy_choosing"), StatusTone.Enemy);
+                    }
+                    else if (phase == Phase.GameOver)
+                    {
+                        bool victory = enemyBoard.AllSunk;
+                        footer.SetBattleStatus(
+                            victory ? Loc.T("status.enemy_fleet_destroyed") : Loc.T("status.your_fleet_destroyed"),
+                            victory ? Loc.T("status.victory") : Loc.T("status.defeat"),
+                            victory ? StatusTone.Success : StatusTone.Enemy);
+                    }
+                }
+            }
+
+            if (boardPlayer != null)
+            {
+                boardPlayer.Invalidate();
+                boardEnemy.Invalidate();
+            }
+            if (footer != null)
+                footer.Invalidate();
+            if (helpView != null)
+                helpView.Invalidate();
+            if (resultView != null)
+                resultView.Invalidate();
+            if (settingsView != null)
+                settingsView.Invalidate();
+            InvalidateHeader();
+        }
+
+        private void ApplyThemeUi()
+        {
+            if (backgroundCache != null)
+            {
+                backgroundCache.Dispose();
+                backgroundCache = null;
+            }
+            BackColor = Ux.BgTop;
+            if (footer != null)
+                footer.ApplyTheme();
+            if (boardPlayer != null)
+            {
+                boardPlayer.Invalidate();
+                boardEnemy.Invalidate();
+            }
+            ApplyWindowChrome();
+            Invalidate();
+            if (settingsView != null)
+                settingsView.Invalidate();
+            InvalidateHeader();
+        }
+
+        private void ApplyWindowChrome()
+        {
+            try
+            {
+                int dark = Ux.IsLight ? 0 : 1;
+                if (DwmSetWindowAttribute(Handle, 20, ref dark, 4) != 0)
+                    DwmSetWindowAttribute(Handle, 19, ref dark, 4);
+                int caption = Ux.IsLight ? unchecked((int)0x00FCF9F4) : unchecked((int)0x00301E0A);
+                DwmSetWindowAttribute(Handle, 35, ref caption, 4);
+                int text = Ux.IsLight ? unchecked((int)0x004C3816) : unchecked((int)0x00FCF5E7);
+                DwmSetWindowAttribute(Handle, 36, ref text, 4);
+                int border = Ux.IsLight ? unchecked((int)0x00E5D8C5) : unchecked((int)0x00573B17);
+                DwmSetWindowAttribute(Handle, 34, ref border, 4);
+            }
+            catch
+            {
+            }
         }
 
         private void gameTimer_Tick(object sender, EventArgs e)
@@ -1039,6 +1235,12 @@ namespace SeaBattle
                 return;
 
             int now = Now;
+            if (settingsOpen)
+            {
+                if (settingsView.NeedsAnimation)
+                    settingsView.Invalidate();
+                return;
+            }
             if (helpOpen)
             {
                 if (helpView.NeedsAnimation)
@@ -1086,11 +1288,13 @@ namespace SeaBattle
                 return;
             }
 
-            bool hover = helpRect.Contains(e.Location);
-            if (hover != helpHover)
+            bool hoverHelp = helpRect.Contains(e.Location);
+            bool hoverSettings = settingsRect.Contains(e.Location);
+            if (hoverHelp != helpHover || hoverSettings != settingsHover)
             {
-                helpHover = hover;
-                Cursor = hover ? Cursors.Hand : Cursors.Default;
+                helpHover = hoverHelp;
+                settingsHover = hoverSettings;
+                Cursor = (helpHover || settingsHover) ? Cursors.Hand : Cursors.Default;
                 InvalidateHeader();
             }
             base.OnMouseMove(e);
@@ -1098,9 +1302,10 @@ namespace SeaBattle
 
         protected override void OnMouseLeave(EventArgs e)
         {
-            if (helpHover)
+            if (helpHover || settingsHover)
             {
                 helpHover = false;
+                settingsHover = false;
                 Cursor = Cursors.Default;
                 InvalidateHeader();
             }
@@ -1112,6 +1317,11 @@ namespace SeaBattle
             if (dragging && e.Button == MouseButtons.Right)
             {
                 ToggleDragRotation();
+                return;
+            }
+            if (!dragging && e.Button == MouseButtons.Left && settingsRect.Contains(e.Location))
+            {
+                ToggleSettings();
                 return;
             }
             if (!dragging && e.Button == MouseButtons.Left && helpRect.Contains(e.Location))
@@ -1165,6 +1375,16 @@ namespace SeaBattle
                     e.Handled = true;
                     return;
                 }
+            }
+
+            if (settingsOpen)
+            {
+                if (e.KeyCode == Keys.Escape || e.KeyCode == Keys.Enter)
+                {
+                    CloseSettings();
+                    e.Handled = true;
+                }
+                return;
             }
 
             if (helpOpen)

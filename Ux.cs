@@ -13,31 +13,76 @@ namespace SeaBattle
     /// </summary>
     public static class Ux
     {
-        public static readonly Color BgTop = Color.FromArgb(7, 18, 30);
-        public static readonly Color BgBottom = Color.FromArgb(10, 32, 48);
-        public static readonly Color PanelTop = Color.FromArgb(14, 35, 53);
-        public static readonly Color PanelBottom = Color.FromArgb(9, 25, 41);
-        public static readonly Color PanelSolid = Color.FromArgb(11, 30, 46);
-        public static readonly Color PanelBorder = Color.FromArgb(25, 58, 84);
-        public static readonly Color PanelBorderSoft = Color.FromArgb(18, 43, 64);
-        public static readonly Color WaterDeep = Color.FromArgb(6, 23, 36);
-        public static readonly Color Water = Color.FromArgb(12, 39, 58);
-        public static readonly Color WaterLight = Color.FromArgb(16, 48, 71);
-        public static readonly Color Ink = Color.FromArgb(231, 245, 252);
-        public static readonly Color TextSoft = Color.FromArgb(171, 199, 216);
-        public static readonly Color TextDim = Color.FromArgb(111, 143, 165);
-        public static readonly Color TextFaint = Color.FromArgb(73, 102, 124);
-        public static readonly Color Accent = Color.FromArgb(62, 224, 207);
-        public static readonly Color AccentSoft = Color.FromArgb(130, 246, 235);
-        public static readonly Color AccentDeep = Color.FromArgb(34, 166, 181);
-        public static readonly Color Coral = Color.FromArgb(255, 113, 113);
-        public static readonly Color CoralSoft = Color.FromArgb(255, 170, 170);
-        public static readonly Color CoralDeep = Color.FromArgb(197, 74, 86);
-        public static readonly Color Amber = Color.FromArgb(243, 195, 107);
-        public static readonly Color ShipTop = Color.FromArgb(116, 230, 219);
-        public static readonly Color ShipBottom = Color.FromArgb(47, 166, 181);
-        public static readonly Color SunkTop = Color.FromArgb(105, 57, 68);
-        public static readonly Color SunkBottom = Color.FromArgb(48, 27, 35);
+        public static Color BgTop = Color.FromArgb(7, 18, 30);
+        public static Color BgBottom = Color.FromArgb(10, 32, 48);
+        public static Color PanelTop = Color.FromArgb(14, 35, 53);
+        public static Color PanelBottom = Color.FromArgb(9, 25, 41);
+        public static Color PanelSolid = Color.FromArgb(11, 30, 46);
+        public static Color PanelBorder = Color.FromArgb(25, 58, 84);
+        public static Color PanelBorderSoft = Color.FromArgb(18, 43, 64);
+        public static Color WaterDeep = Color.FromArgb(6, 23, 36);
+        public static Color Water = Color.FromArgb(12, 39, 58);
+        public static Color WaterLight = Color.FromArgb(16, 48, 71);
+        public static Color Ink = Color.FromArgb(231, 245, 252);
+        public static Color TextSoft = Color.FromArgb(171, 199, 216);
+        public static Color TextDim = Color.FromArgb(111, 143, 165);
+        public static Color TextFaint = Color.FromArgb(73, 102, 124);
+        public static Color Accent = Color.FromArgb(62, 224, 207);
+        public static Color AccentSoft = Color.FromArgb(130, 246, 235);
+        public static Color AccentDeep = Color.FromArgb(34, 166, 181);
+        public static Color Coral = Color.FromArgb(255, 113, 113);
+        public static Color CoralSoft = Color.FromArgb(255, 170, 170);
+        public static Color CoralDeep = Color.FromArgb(197, 74, 86);
+        public static Color Amber = Color.FromArgb(243, 195, 107);
+        public static Color ShipTop = Color.FromArgb(116, 230, 219);
+        public static Color ShipBottom = Color.FromArgb(47, 166, 181);
+        public static Color SunkTop = Color.FromArgb(105, 57, 68);
+        public static Color SunkBottom = Color.FromArgb(48, 27, 35);
+
+        public static Color ChipFill = Color.FromArgb(22, 48, 69);
+        public static Color ChipBorder = Color.FromArgb(36, 73, 99);
+        public static Color LogoFill = Color.FromArgb(14, 42, 61);
+        public static Color Divider = Color.FromArgb(30, 71, 128, 155);
+        public static Color GridBorder = Color.FromArgb(80, 56, 103, 134);
+        public static Color CardTop = Color.FromArgb(16, 38, 58);
+        public static Color CardBottom = Color.FromArgb(9, 24, 38);
+        public static Color CardBorder = Color.FromArgb(46, 82, 111);
+        public static Color ModalVeil = Color.FromArgb(4, 13, 22);
+        public static Color DefeatTitle = Color.FromArgb(255, 222, 222);
+        public static Color TinySunk = Color.FromArgb(90, 102, 66, 78);
+        public static Color ChipShip = Color.FromArgb(177, 205, 218);
+        public static Color MissRing = Color.FromArgb(25, 102, 154, 177);
+        public static Color MissDot = Color.FromArgb(170, 104, 151, 174);
+        public static Color RadarLine = Color.FromArgb(30, 94, 220, 214);
+        public static Color RadarCross = Color.FromArgb(18, 94, 220, 214);
+        public static Color RadarSweep = Color.FromArgb(10, 62, 224, 207);
+        public static Color RadarRay = Color.FromArgb(70, 62, 224, 207);
+        public static Color BackdropGlow = Color.FromArgb(26, 30, 150, 166);
+        public static Color BackdropDot = Color.FromArgb(12, 113, 169, 192);
+        public static Color BackdropArc = Color.FromArgb(13, 104, 190, 190);
+        public static Color BackdropVignette = Color.FromArgb(88, 0, 0, 0);
+        public static Color PrimaryTop = Color.FromArgb(78, 235, 220);
+        public static Color PrimaryBottom = Color.FromArgb(31, 178, 192);
+        public static Color PrimaryBorder = Color.FromArgb(160, 137, 250, 241);
+        public static Color PrimaryText = Color.FromArgb(5, 35, 43);
+        public static Color DangerTop = Color.FromArgb(255, 126, 126);
+        public static Color DangerBottom = Color.FromArgb(203, 74, 88);
+        public static Color DangerBorder = Color.FromArgb(190, 255, 174, 174);
+        public static Color DangerText = Color.FromArgb(40, 8, 13);
+        public static Color GhostTop = Color.FromArgb(18, 45, 66);
+        public static Color GhostBottom = Color.FromArgb(13, 35, 52);
+        public static Color GhostBorder = Color.FromArgb(50, 91, 121);
+        public static Color GhostText = Color.FromArgb(171, 199, 216);
+        public static Color GhostHoverTop = Color.FromArgb(25, 58, 82);
+        public static Color GhostHoverBottom = Color.FromArgb(17, 44, 64);
+        public static Color GhostHoverBorder = Color.FromArgb(79, 131, 163);
+        public static Color GhostHoverText = Color.FromArgb(231, 245, 252);
+        public static Color DisabledTop = Color.FromArgb(21, 43, 59);
+        public static Color DisabledBottom = Color.FromArgb(16, 34, 47);
+        public static Color DisabledBorder = Color.FromArgb(35, 63, 83);
+        public static Color DisabledText = Color.FromArgb(80, 108, 128);
+        public static Color ShipDetail = Color.FromArgb(11, 30, 46);
+        public static bool IsLight;
 
         private static readonly Dictionary<string, Font> FontCache = new Dictionary<string, Font>();
         private static bool initialized;
@@ -71,6 +116,158 @@ namespace SeaBattle
             FmtWrap.LineAlignment = StringAlignment.Near;
             FmtWrap.FormatFlags = StringFormatFlags.LineLimit;
             FmtWrap.Trimming = StringTrimming.Word;
+
+            ApplyTheme(false);
+        }
+
+        public static void ApplyTheme(bool light)
+        {
+            IsLight = light;
+            if (light)
+            {
+                BgTop = Color.FromArgb(244, 249, 252);
+                BgBottom = Color.FromArgb(216, 233, 243);
+                PanelTop = Color.FromArgb(255, 255, 255);
+                PanelBottom = Color.FromArgb(243, 249, 253);
+                PanelSolid = Color.FromArgb(255, 255, 255);
+                PanelBorder = Color.FromArgb(199, 218, 230);
+                PanelBorderSoft = Color.FromArgb(222, 235, 243);
+                WaterDeep = Color.FromArgb(184, 214, 229);
+                Water = Color.FromArgb(214, 235, 245);
+                WaterLight = Color.FromArgb(232, 247, 252);
+                Ink = Color.FromArgb(22, 56, 76);
+                TextSoft = Color.FromArgb(68, 104, 126);
+                TextDim = Color.FromArgb(105, 134, 152);
+                TextFaint = Color.FromArgb(138, 160, 175);
+                Accent = Color.FromArgb(10, 145, 142);
+                AccentSoft = Color.FromArgb(36, 192, 185);
+                AccentDeep = Color.FromArgb(7, 112, 112);
+                Coral = Color.FromArgb(211, 72, 84);
+                CoralSoft = Color.FromArgb(235, 124, 134);
+                CoralDeep = Color.FromArgb(154, 45, 58);
+                Amber = Color.FromArgb(174, 116, 20);
+                ShipTop = Color.FromArgb(62, 160, 170);
+                ShipBottom = Color.FromArgb(18, 100, 115);
+                SunkTop = Color.FromArgb(140, 84, 94);
+                SunkBottom = Color.FromArgb(70, 38, 46);
+
+                ChipFill = Color.FromArgb(240, 247, 251);
+                ChipBorder = Color.FromArgb(198, 218, 230);
+                LogoFill = Color.FromArgb(255, 255, 255);
+                Divider = Color.FromArgb(55, 110, 150, 170);
+                GridBorder = Color.FromArgb(110, 120, 160, 180);
+                CardTop = Color.FromArgb(255, 255, 255);
+                CardBottom = Color.FromArgb(239, 247, 252);
+                CardBorder = Color.FromArgb(200, 220, 232);
+                ModalVeil = Color.FromArgb(35, 50, 65);
+                DefeatTitle = Color.FromArgb(168, 48, 60);
+                TinySunk = Color.FromArgb(140, 150, 90, 100);
+                ChipShip = Color.FromArgb(84, 122, 143);
+                MissRing = Color.FromArgb(35, 60, 120, 150);
+                MissDot = Color.FromArgb(190, 66, 120, 145);
+                RadarLine = Color.FromArgb(55, 22, 125, 130);
+                RadarCross = Color.FromArgb(38, 22, 125, 130);
+                RadarSweep = Color.FromArgb(28, 36, 192, 185);
+                RadarRay = Color.FromArgb(105, 10, 145, 142);
+                BackdropGlow = Color.FromArgb(18, 20, 145, 165);
+                BackdropDot = Color.FromArgb(16, 80, 120, 140);
+                BackdropArc = Color.FromArgb(18, 70, 130, 150);
+                BackdropVignette = Color.FromArgb(26, 60, 90, 110);
+                PrimaryTop = Color.FromArgb(32, 190, 182);
+                PrimaryBottom = Color.FromArgb(8, 135, 138);
+                PrimaryBorder = Color.FromArgb(130, 215, 210);
+                PrimaryText = Color.FromArgb(255, 255, 255);
+                DangerTop = Color.FromArgb(230, 105, 115);
+                DangerBottom = Color.FromArgb(184, 55, 68);
+                DangerBorder = Color.FromArgb(245, 170, 175);
+                DangerText = Color.FromArgb(255, 255, 255);
+                GhostTop = Color.FromArgb(255, 255, 255);
+                GhostBottom = Color.FromArgb(235, 244, 249);
+                GhostBorder = Color.FromArgb(188, 209, 222);
+                GhostText = Color.FromArgb(58, 92, 112);
+                GhostHoverTop = Color.FromArgb(242, 251, 252);
+                GhostHoverBottom = Color.FromArgb(225, 240, 246);
+                GhostHoverBorder = Color.FromArgb(108, 170, 180);
+                GhostHoverText = Color.FromArgb(22, 56, 76);
+                DisabledTop = Color.FromArgb(235, 242, 247);
+                DisabledBottom = Color.FromArgb(225, 235, 242);
+                DisabledBorder = Color.FromArgb(205, 220, 230);
+                DisabledText = Color.FromArgb(150, 168, 180);
+                ShipDetail = Color.FromArgb(12, 45, 55);
+            }
+            else
+            {
+                BgTop = Color.FromArgb(7, 18, 30);
+                BgBottom = Color.FromArgb(10, 32, 48);
+                PanelTop = Color.FromArgb(14, 35, 53);
+                PanelBottom = Color.FromArgb(9, 25, 41);
+                PanelSolid = Color.FromArgb(11, 30, 46);
+                PanelBorder = Color.FromArgb(25, 58, 84);
+                PanelBorderSoft = Color.FromArgb(18, 43, 64);
+                WaterDeep = Color.FromArgb(6, 23, 36);
+                Water = Color.FromArgb(12, 39, 58);
+                WaterLight = Color.FromArgb(16, 48, 71);
+                Ink = Color.FromArgb(231, 245, 252);
+                TextSoft = Color.FromArgb(171, 199, 216);
+                TextDim = Color.FromArgb(111, 143, 165);
+                TextFaint = Color.FromArgb(73, 102, 124);
+                Accent = Color.FromArgb(62, 224, 207);
+                AccentSoft = Color.FromArgb(130, 246, 235);
+                AccentDeep = Color.FromArgb(34, 166, 181);
+                Coral = Color.FromArgb(255, 113, 113);
+                CoralSoft = Color.FromArgb(255, 170, 170);
+                CoralDeep = Color.FromArgb(197, 74, 86);
+                Amber = Color.FromArgb(243, 195, 107);
+                ShipTop = Color.FromArgb(116, 230, 219);
+                ShipBottom = Color.FromArgb(47, 166, 181);
+                SunkTop = Color.FromArgb(105, 57, 68);
+                SunkBottom = Color.FromArgb(48, 27, 35);
+
+                ChipFill = Color.FromArgb(22, 48, 69);
+                ChipBorder = Color.FromArgb(36, 73, 99);
+                LogoFill = Color.FromArgb(14, 42, 61);
+                Divider = Color.FromArgb(30, 71, 128, 155);
+                GridBorder = Color.FromArgb(80, 56, 103, 134);
+                CardTop = Color.FromArgb(16, 38, 58);
+                CardBottom = Color.FromArgb(9, 24, 38);
+                CardBorder = Color.FromArgb(46, 82, 111);
+                ModalVeil = Color.FromArgb(4, 13, 22);
+                DefeatTitle = Color.FromArgb(255, 222, 222);
+                TinySunk = Color.FromArgb(90, 102, 66, 78);
+                ChipShip = Color.FromArgb(177, 205, 218);
+                MissRing = Color.FromArgb(25, 102, 154, 177);
+                MissDot = Color.FromArgb(170, 104, 151, 174);
+                RadarLine = Color.FromArgb(30, 94, 220, 214);
+                RadarCross = Color.FromArgb(18, 94, 220, 214);
+                RadarSweep = Color.FromArgb(10, 62, 224, 207);
+                RadarRay = Color.FromArgb(70, 62, 224, 207);
+                BackdropGlow = Color.FromArgb(26, 30, 150, 166);
+                BackdropDot = Color.FromArgb(12, 113, 169, 192);
+                BackdropArc = Color.FromArgb(13, 104, 190, 190);
+                BackdropVignette = Color.FromArgb(88, 0, 0, 0);
+                PrimaryTop = Color.FromArgb(78, 235, 220);
+                PrimaryBottom = Color.FromArgb(31, 178, 192);
+                PrimaryBorder = Color.FromArgb(160, 137, 250, 241);
+                PrimaryText = Color.FromArgb(5, 35, 43);
+                DangerTop = Color.FromArgb(255, 126, 126);
+                DangerBottom = Color.FromArgb(203, 74, 88);
+                DangerBorder = Color.FromArgb(190, 255, 174, 174);
+                DangerText = Color.FromArgb(40, 8, 13);
+                GhostTop = Color.FromArgb(18, 45, 66);
+                GhostBottom = Color.FromArgb(13, 35, 52);
+                GhostBorder = Color.FromArgb(50, 91, 121);
+                GhostText = Color.FromArgb(171, 199, 216);
+                GhostHoverTop = Color.FromArgb(25, 58, 82);
+                GhostHoverBottom = Color.FromArgb(17, 44, 64);
+                GhostHoverBorder = Color.FromArgb(79, 131, 163);
+                GhostHoverText = Color.FromArgb(231, 245, 252);
+                DisabledTop = Color.FromArgb(21, 43, 59);
+                DisabledBottom = Color.FromArgb(16, 34, 47);
+                DisabledBorder = Color.FromArgb(35, 63, 83);
+                DisabledText = Color.FromArgb(80, 108, 128);
+                ShipDetail = Color.FromArgb(11, 30, 46);
+            }
+            ShipArt.ResetCache();
         }
 
         private static string PickFamily(string[] candidates)
@@ -180,6 +377,8 @@ namespace SeaBattle
 
         public static void Shadow(Graphics g, RectangleF rect, float radius, int spread, int alpha)
         {
+            if (IsLight)
+                alpha = (alpha * 2) / 3;
             for (int i = spread; i >= 1; i--)
             {
                 RectangleF r = rect;
@@ -372,15 +571,15 @@ namespace SeaBattle
                 path.AddEllipse(size.Width * 0.5f - w / 2.0f, size.Height * 0.40f - h / 2.0f, w, h);
                 using (PathGradientBrush glow = new PathGradientBrush(path))
                 {
-                    glow.CenterColor = Color.FromArgb(26, 30, 150, 166);
-                    Color[] surround = new Color[] { Color.FromArgb(0, 30, 150, 166) };
+                    glow.CenterColor = BackdropGlow;
+                    Color[] surround = new Color[] { Color.FromArgb(0, BackdropGlow) };
                     glow.SurroundColors = surround;
                     g.FillPath(glow, path);
                 }
             }
 
             // Faint technical dot grid.
-            using (SolidBrush dot = new SolidBrush(Color.FromArgb(12, 113, 169, 192)))
+            using (SolidBrush dot = new SolidBrush(BackdropDot))
             {
                 int step = 34;
                 for (int y = 18; y < size.Height; y += step)
@@ -391,7 +590,7 @@ namespace SeaBattle
             }
 
             // Large, very quiet radar circles in the corners.
-            using (Pen pen = new Pen(Color.FromArgb(13, 104, 190, 190), 1.0f))
+            using (Pen pen = new Pen(BackdropArc, 1.0f))
             {
                 g.DrawEllipse(pen, -size.Width * 0.28f, size.Height * 0.42f, size.Width * 0.72f, size.Width * 0.72f);
                 g.DrawEllipse(pen, size.Width * 0.70f, -size.Height * 0.30f, size.Height * 0.85f, size.Height * 0.85f);
@@ -406,7 +605,7 @@ namespace SeaBattle
                 using (PathGradientBrush vig = new PathGradientBrush(path))
                 {
                     vig.CenterColor = Color.FromArgb(0, 0, 0, 0);
-                    Color[] surround = new Color[] { Color.FromArgb(88, 0, 0, 0) };
+                    Color[] surround = new Color[] { BackdropVignette };
                     vig.SurroundColors = surround;
                     vig.SetSigmaBellShape(0.72f);
                     g.FillRectangle(vig, 0, 0, size.Width, size.Height);
@@ -439,12 +638,7 @@ namespace SeaBattle
 
         public static string Duration(int seconds)
         {
-            if (seconds < 0) seconds = 0;
-            int m = seconds / 60;
-            int s = seconds % 60;
-            if (m > 0)
-                return m.ToString() + ":" + (s < 10 ? "0" + s.ToString() : s.ToString());
-            return s.ToString() + " сек";
+            return Loc.FormatDuration(seconds);
         }
     }
 }

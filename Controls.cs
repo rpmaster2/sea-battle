@@ -69,55 +69,55 @@ namespace SeaBattle
             switch (buttonStyle)
             {
                 case UiButtonStyle.Primary:
-                    fillTop = Color.FromArgb(78, 235, 220);
-                    fillBottom = Color.FromArgb(31, 178, 192);
-                    border = Color.FromArgb(160, 137, 250, 241);
-                    textColor = Color.FromArgb(5, 35, 43);
+                    fillTop = Ux.PrimaryTop;
+                    fillBottom = Ux.PrimaryBottom;
+                    border = Ux.PrimaryBorder;
+                    textColor = Ux.PrimaryText;
                     break;
                 case UiButtonStyle.Danger:
-                    fillTop = Color.FromArgb(255, 126, 126);
-                    fillBottom = Color.FromArgb(203, 74, 88);
-                    border = Color.FromArgb(190, 255, 174, 174);
-                    textColor = Color.FromArgb(40, 8, 13);
+                    fillTop = Ux.DangerTop;
+                    fillBottom = Ux.DangerBottom;
+                    border = Ux.DangerBorder;
+                    textColor = Ux.DangerText;
                     break;
                 default:
-                    fillTop = Color.FromArgb(18, 45, 66);
-                    fillBottom = Color.FromArgb(13, 35, 52);
-                    border = Color.FromArgb(50, 91, 121);
-                    textColor = Ux.TextSoft;
+                    fillTop = Ux.GhostTop;
+                    fillBottom = Ux.GhostBottom;
+                    border = Ux.GhostBorder;
+                    textColor = Ux.GhostText;
                     break;
             }
 
             if (!Enabled)
             {
-                fillTop = Color.FromArgb(21, 43, 59);
-                fillBottom = Color.FromArgb(16, 34, 47);
-                border = Color.FromArgb(35, 63, 83);
-                textColor = Color.FromArgb(80, 108, 128);
+                fillTop = Ux.DisabledTop;
+                fillBottom = Ux.DisabledBottom;
+                border = Ux.DisabledBorder;
+                textColor = Ux.DisabledText;
             }
             else if (hover)
             {
                 if (buttonStyle == UiButtonStyle.Primary)
                 {
-                    fillTop = Color.FromArgb(105, 247, 233);
-                    fillBottom = Color.FromArgb(42, 199, 211);
-                    border = Color.FromArgb(205, 170, 255, 247);
+                    fillTop = Ux.Shade(Ux.PrimaryTop, 14);
+                    fillBottom = Ux.Shade(Ux.PrimaryBottom, 12);
+                    border = Ux.Shade(Ux.PrimaryBorder, 12);
                 }
                 else if (buttonStyle == UiButtonStyle.Danger)
                 {
-                    fillTop = Color.FromArgb(255, 150, 150);
-                    fillBottom = Color.FromArgb(219, 87, 100);
-                    border = Color.FromArgb(220, 255, 190, 190);
+                    fillTop = Ux.Shade(Ux.DangerTop, 14);
+                    fillBottom = Ux.Shade(Ux.DangerBottom, 10);
+                    border = Ux.Shade(Ux.DangerBorder, 10);
                 }
                 else
                 {
-                    fillTop = Color.FromArgb(25, 58, 82);
-                    fillBottom = Color.FromArgb(17, 44, 64);
-                    border = Color.FromArgb(79, 131, 163);
-                    textColor = Ux.Ink;
+                    fillTop = Ux.GhostHoverTop;
+                    fillBottom = Ux.GhostHoverBottom;
+                    border = Ux.GhostHoverBorder;
+                    textColor = Ux.GhostHoverText;
                 }
                 Ux.Glow(g, r, 9.0f, buttonStyle == UiButtonStyle.Primary ? Ux.Accent :
-                    (buttonStyle == UiButtonStyle.Danger ? Ux.Coral : Color.FromArgb(76, 152, 178)), 4, 55);
+                    (buttonStyle == UiButtonStyle.Danger ? Ux.Coral : Ux.Accent), 4, 55);
             }
 
             if (pressed && Enabled)
@@ -668,7 +668,7 @@ namespace SeaBattle
             g.Restore(state);
 
             Ux.StrokeRound(g, new RectangleF(grid.X, grid.Y, grid.Width, grid.Height), 10.0f,
-                Color.FromArgb(80, 56, 103, 134), 1.0f);
+                Ux.GridBorder, 1.0f);
 
             DrawFooter(g, panel);
         }
@@ -687,8 +687,8 @@ namespace SeaBattle
             Ux.DrawSpaced(g, subtitle, subtitleFont, Ux.TextFaint, panel.X + 31, panel.Y + 29, 1.35f);
 
             RectangleF chip = new RectangleF(panel.Right - 86, panel.Y + 12, 72, 26);
-            Ux.FillRound(g, chip, 8.0f, Color.FromArgb(22, 48, 69));
-            Ux.StrokeRound(g, chip, 8.0f, Color.FromArgb(36, 73, 99), 1.0f);
+            Ux.FillRound(g, chip, 8.0f, Ux.ChipFill);
+            Ux.StrokeRound(g, chip, 8.0f, Ux.ChipBorder, 1.0f);
 
             ShipArt.DrawTinyShip(g, new RectangleF(chip.X + 8, chip.Y + 9, 18, 8),
                 Color.FromArgb(190, accent), false);
@@ -704,7 +704,7 @@ namespace SeaBattle
 
         private void DrawCoordinates(Graphics g, Rectangle grid)
         {
-            string letters = "АБВГДЕЖЗИК";
+            string letters = Loc.Alphabet;
             Font font = coordFont;
             for (int x = 0; x < Board.N; x++)
             {
@@ -752,7 +752,7 @@ namespace SeaBattle
             float cx = grid.X + grid.Width / 2.0f;
             float cy = grid.Y + grid.Height / 2.0f;
             float t = Environment.TickCount * 0.001f;
-            Color accent = Color.FromArgb(30, 94, 220, 214);
+            Color accent = Ux.RadarLine;
 
             using (Pen ring = new Pen(accent, 1.0f))
             {
@@ -760,17 +760,17 @@ namespace SeaBattle
                 g.DrawEllipse(ring, cx - 88, cy - 88, 176, 176);
                 g.DrawEllipse(ring, cx - 136, cy - 136, 272, 272);
             }
-            using (Pen cross = new Pen(Color.FromArgb(18, 94, 220, 214), 1.0f))
+            using (Pen cross = new Pen(Ux.RadarCross, 1.0f))
             {
                 g.DrawLine(cross, cx - 138, cy, cx + 138, cy);
                 g.DrawLine(cross, cx, cy - 138, cx, cy + 138);
             }
 
             float angle = (t * 44.0f) % 360.0f;
-            using (SolidBrush sweep = new SolidBrush(Color.FromArgb(10, Ux.Accent)))
+            using (SolidBrush sweep = new SolidBrush(Ux.RadarSweep))
                 g.FillPie(sweep, cx - 140, cy - 140, 280, 280, angle, 28.0f);
             double rad = angle * Math.PI / 180.0;
-            using (Pen ray = new Pen(Color.FromArgb(70, Ux.Accent), 1.0f))
+            using (Pen ray = new Pen(Ux.RadarRay, 1.0f))
                 g.DrawLine(ray, cx, cy, cx + (float)Math.Cos(rad) * 140, cy + (float)Math.Sin(rad) * 140);
 
             PointF[] pings = new PointF[]
@@ -794,7 +794,7 @@ namespace SeaBattle
                 g.FillEllipse(b, cx - 2.5f, cy - 2.5f, 5, 5);
 
             Font f = Ux.Body(6.2f, FontStyle.Bold);
-            Ux.DrawSpacedCentered(g, "ФЛОТ СКРЫТ", f, Color.FromArgb(150, Ux.TextFaint),
+            Ux.DrawSpacedCentered(g, Loc.T("board.fleet_hidden"), f, Color.FromArgb(150, Ux.TextFaint),
                 new RectangleF(grid.X, grid.Bottom - 28, grid.Width, 12), 1.6f);
         }
 
@@ -867,9 +867,9 @@ namespace SeaBattle
 
                     if (state == CellState.Miss)
                     {
-                        using (SolidBrush ring = new SolidBrush(Color.FromArgb(25, 102, 154, 177)))
+                        using (SolidBrush ring = new SolidBrush(Ux.MissRing))
                             g.FillEllipse(ring, cx - 4.5f, cy - 4.5f, 9, 9);
-                        using (SolidBrush dot = new SolidBrush(Color.FromArgb(170, 104, 151, 174)))
+                        using (SolidBrush dot = new SolidBrush(Ux.MissDot))
                             g.FillEllipse(dot, cx - 2.0f, cy - 2.0f, 4, 4);
                     }
                     else if (state == CellState.Hit)
@@ -972,7 +972,7 @@ namespace SeaBattle
 
         private void DrawFooter(Graphics g, Rectangle panel)
         {
-            using (Pen line = new Pen(Color.FromArgb(75, 30, 61, 82), 1.0f))
+            using (Pen line = new Pen(Ux.Divider, 1.0f))
                 g.DrawLine(line, panel.X + 16, panel.Y + 388, panel.Right - 16, panel.Y + 388);
 
             using (SolidBrush brush = new SolidBrush(Ux.TextDim))
@@ -1037,11 +1037,11 @@ namespace SeaBattle
             hintFont = Ux.Body(7.5f, FontStyle.Regular);
             messageFont = Ux.Display(10.6f, FontStyle.Bold);
 
-            btnRandom = MakeButton("СЛУЧАЙНО", 128);
-            btnClear = MakeButton("ОЧИСТИТЬ", 118);
-            btnStart = MakeButton("В БОЙ", 140);
-            btnRules = MakeButton("ПРАВИЛА", 112);
-            btnNew = MakeButton("НОВАЯ ИГРА", 160);
+            btnRandom = MakeButton(Loc.T("footer.random"), 128);
+            btnClear = MakeButton(Loc.T("footer.clear"), 118);
+            btnStart = MakeButton(Loc.T("footer.start"), 140);
+            btnRules = MakeButton(Loc.T("footer.rules"), 112);
+            btnNew = MakeButton(Loc.T("footer.new_game"), 160);
 
             btnStart.ButtonStyle = UiButtonStyle.Primary;
             btnRandom.ButtonStyle = UiButtonStyle.Ghost;
@@ -1157,9 +1157,29 @@ namespace SeaBattle
         public void ArmNewGame(bool armed)
         {
             newGameArmed = armed;
-            btnNew.Text = armed ? "ПОДТВЕРДИТЬ" : "НОВАЯ ИГРА";
+            btnNew.Text = armed ? Loc.T("footer.confirm") : Loc.T("footer.new_game");
             btnNew.ButtonStyle = armed ? UiButtonStyle.Danger : UiButtonStyle.Ghost;
             btnNew.Invalidate();
+            Invalidate();
+        }
+
+        public void ApplyLanguage()
+        {
+            btnRandom.Text = Loc.T("footer.random");
+            btnClear.Text = Loc.T("footer.clear");
+            btnStart.Text = Loc.T("footer.start");
+            btnRules.Text = Loc.T("footer.rules");
+            btnNew.Text = newGameArmed ? Loc.T("footer.confirm") : Loc.T("footer.new_game");
+            Invalidate();
+        }
+
+        public void ApplyTheme()
+        {
+            btnRandom.SetCanvas(Ux.PanelSolid);
+            btnClear.SetCanvas(Ux.PanelSolid);
+            btnStart.SetCanvas(Ux.PanelSolid);
+            btnRules.SetCanvas(Ux.PanelSolid);
+            btnNew.SetCanvas(Ux.PanelSolid);
             Invalidate();
         }
 
@@ -1261,7 +1281,7 @@ namespace SeaBattle
             using (SolidBrush bar = new SolidBrush(accent))
                 g.FillRectangle(bar, 16, 13, 2, 11);
 
-            Ux.DrawSpaced(g, "РАССТАНОВКА ФЛОТА", labelFont, Ux.TextDim, 26, 11, 1.6f);
+            Ux.DrawSpaced(g, Loc.T("footer.placement_title"), labelFont, Ux.TextDim, 26, 11, 1.6f);
 
             chipRects.Clear();
             chipSizes.Clear();
@@ -1276,7 +1296,7 @@ namespace SeaBattle
                     g.DrawLine(check, 34, 47, 41, 38);
                 }
                 using (SolidBrush brush = new SolidBrush(Ux.TextSoft))
-                    g.DrawString("Все корабли расставлены", Ux.Body(9.0f, FontStyle.Bold), brush, 53, 34, Ux.FmtTypographic);
+                    g.DrawString(Loc.T("placement.all_deployed"), Ux.Body(9.0f, FontStyle.Bold), brush, 53, 34, Ux.FmtTypographic);
             }
             else
             {
@@ -1303,7 +1323,7 @@ namespace SeaBattle
                     Ux.StrokeRound(g, chip, 7.0f, Color.FromArgb(hover ? 80 : 28, Ux.PanelBorder), 1.0f);
 
                     RectangleF ship = new RectangleF(x + 7, y + 5, shipW, 14);
-                    Color shipColor = hover ? Ux.AccentSoft : Color.FromArgb(177, 205, 218);
+                    Color shipColor = hover ? Ux.AccentSoft : Ux.ChipShip;
                     ShipArt.DrawChipShip(g, ship, size, shipColor, hover);
 
                     chipRects.Add(chip);
@@ -1328,7 +1348,7 @@ namespace SeaBattle
 
             using (SolidBrush bar = new SolidBrush(dotColor))
                 g.FillRectangle(bar, 16, 13, 2, 11);
-            Ux.DrawSpaced(g, "ТЕКУЩИЙ ХОД", labelFont, Ux.TextDim, 26, 11, 1.6f);
+            Ux.DrawSpaced(g, Loc.T("footer.turn_title"), labelFont, Ux.TextDim, 26, 11, 1.6f);
 
             using (SolidBrush glow = new SolidBrush(Color.FromArgb(28 + (int)(pulse * 35), dotColor)))
                 g.FillEllipse(glow, 22, 33, 18, 18);

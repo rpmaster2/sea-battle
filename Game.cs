@@ -118,7 +118,6 @@ namespace SeaBattle
     public class Board
     {
         public const int N = 10;
-        private const string Letters = "АБВГДЕЖЗИК";
 
         public CellState[,] Cells;
         public List<Ship> Ships;
@@ -361,7 +360,7 @@ namespace SeaBattle
         {
             if (x < 0 || y < 0 || x >= N || y >= N)
                 return "?";
-            return Letters.Substring(x, 1) + "-" + (y + 1).ToString();
+            return Loc.Alphabet.Substring(x, 1) + "-" + (y + 1).ToString();
         }
     }
 

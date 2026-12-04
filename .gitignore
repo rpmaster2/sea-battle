@@ -5,8 +5,6 @@
 .vs/
 bin/
 obj/
-preview/
-
-# Temporary test builds
+preview*/
 SeaBattle_v20_test.exe
 SeaBattle_test*.exe

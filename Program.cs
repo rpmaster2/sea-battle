@@ -10,7 +10,10 @@ namespace SeaBattle
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            AppSettings.Load();
+            Loc.SetLanguage(AppSettings.Language);
             Ux.Init();
+            Ux.ApplyTheme(AppSettings.Theme == "light");
             Application.Run(new MainForm());
         }
     }

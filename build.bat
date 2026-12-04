@@ -10,7 +10,7 @@ set ICON=
 if exist app.ico set ICON=/win32icon:app.ico
 
 echo Compiling with "%CSC%"
-"%CSC%" /nologo /target:winexe /optimize+ /codepage:65001 %ICON% /out:SeaBattle.exe Program.cs Game.cs Ux.cs Controls.cs Screens.cs MainForm.cs ShipArt.cs /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll
+"%CSC%" /nologo /target:winexe /optimize+ /codepage:65001 %ICON% /out:SeaBattle.exe Program.cs AppSettings.cs Loc.cs Game.cs Ux.cs Controls.cs Screens.cs MainForm.cs ShipArt.cs /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll
 if errorlevel 1 goto failed
 
 echo.

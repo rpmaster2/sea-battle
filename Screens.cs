@@ -11,8 +11,8 @@ namespace SeaBattle
         public static void Card(Graphics g, RectangleF card, Color accent)
         {
             Ux.Shadow(g, card, 20.0f, 11, 150);
-            Ux.FillRoundGradient(g, card, 20.0f, Color.FromArgb(16, 38, 58), Color.FromArgb(9, 24, 38));
-            Ux.StrokeRound(g, card, 20.0f, Color.FromArgb(46, 82, 111), 1.0f);
+            Ux.FillRoundGradient(g, card, 20.0f, Ux.CardTop, Ux.CardBottom);
+            Ux.StrokeRound(g, card, 20.0f, Ux.CardBorder, 1.0f);
 
             // A soft accent halo behind the headline.
             using (GraphicsPath glowPath = new GraphicsPath())
@@ -35,7 +35,7 @@ namespace SeaBattle
                 g.FillRectangle(top, card.X + 40, card.Y + 1, card.Width - 80, 1);
             }
 
-            using (Pen line = new Pen(Color.FromArgb(65, 48, 91, 121), 1.0f))
+            using (Pen line = new Pen(Ux.Divider, 1.0f))
                 g.DrawLine(line, card.X + 40, card.Y + 128, card.Right - 40, card.Y + 128);
         }
 
@@ -50,7 +50,7 @@ namespace SeaBattle
             Color top = pressed ? Ux.Shade(accent, 18) : Ux.Shade(accent, 28);
             Color bottom = pressed ? Ux.Shade(accent, -22) : Ux.Shade(accent, -10);
             Ux.FillRoundGradient(g, r, 10.0f, top, bottom);
-            Ux.StrokeRound(g, r, 10.0f, Color.FromArgb(170, 210, 255, 250), 1.0f);
+            Ux.StrokeRound(g, r, 10.0f, Ux.PrimaryBorder, 1.0f);
             Ux.StrokeRound(g, new RectangleF(r.X + 5, r.Y + 1.5f, r.Width - 10, 1), 0.5f,
                 Color.FromArgb(75, 255, 255, 255), 1.0f);
 
@@ -59,7 +59,7 @@ namespace SeaBattle
             float spacing = 1.45f;
             float w = Ux.MeasureSpaced(g, caption, font, spacing);
             float h = font.GetHeight(g);
-            Ux.DrawSpaced(g, caption, font, Color.FromArgb(5, 33, 41),
+            Ux.DrawSpaced(g, caption, font, Ux.PrimaryText,
                 r.X + (r.Width - w) / 2.0f, r.Y + (r.Height - h) / 2.0f - 0.5f, spacing);
         }
     }
@@ -157,7 +157,7 @@ namespace SeaBattle
             float p = IntroProgress;
             actionReady = p > 0.88f;
 
-            using (SolidBrush veil = new SolidBrush(Color.FromArgb((int)(115 * p), 4, 13, 22)))
+            using (SolidBrush veil = new SolidBrush(Color.FromArgb((int)(115 * p), Ux.ModalVeil)))
                 g.FillRectangle(veil, ClientRectangle);
 
             float cardW = 560.0f;
@@ -170,14 +170,14 @@ namespace SeaBattle
             Color accent = result.Victory ? Ux.Accent : Ux.Coral;
             OverlayChrome.Card(g, card, accent);
 
-            Ux.DrawSpacedCentered(g, "ПАРТИЯ ЗАВЕРШЕНА", kickerFont,
+            Ux.DrawSpacedCentered(g, Loc.T("result.kicker"), kickerFont,
                 Color.FromArgb(180, accent), new RectangleF(card.X, card.Y + 22, card.Width, 12), 1.9f);
 
             RectangleF titleRect = new RectangleF(card.X, card.Y + 40, card.Width, 48);
-            using (SolidBrush titleBrush = new SolidBrush(result.Victory ? Ux.Ink : Color.FromArgb(255, 222, 222)))
-                g.DrawString(result.Victory ? "ПОБЕДА" : "ПОРАЖЕНИЕ", titleFont, titleBrush, titleRect, Ux.FmtCenter);
+            using (SolidBrush titleBrush = new SolidBrush(result.Victory ? Ux.Ink : Ux.DefeatTitle))
+                g.DrawString(result.Victory ? Loc.T("result.victory") : Loc.T("result.defeat"), titleFont, titleBrush, titleRect, Ux.FmtCenter);
 
-            string subtitle = result.Victory ? "Флот противника уничтожен" : "Ваш флот уничтожен";
+            string subtitle = result.Victory ? Loc.T("result.enemy_destroyed") : Loc.T("result.fleet_destroyed");
             using (SolidBrush subBrush = new SolidBrush(Ux.TextSoft))
                 g.DrawString(subtitle, subtitleFont, subBrush,
                     new RectangleF(card.X, card.Y + 88, card.Width, 22), Ux.FmtCenter);
@@ -185,26 +185,26 @@ namespace SeaBattle
             float left = card.X + 46.0f;
             float right = card.X + 300.0f;
             float y = card.Y + 146.0f;
-            DrawStat(g, left, y, "ВАШИ ВЫСТРЕЛЫ", result.PlayerStats.Shots.ToString(), Ux.Ink);
-            DrawStat(g, right, y, "ВЫСТРЕЛЫ ИИ", result.EnemyStats.Shots.ToString(), Ux.Ink);
+            DrawStat(g, left, y, Loc.T("result.your_shots"), result.PlayerStats.Shots.ToString(), Ux.Ink);
+            DrawStat(g, right, y, Loc.T("result.enemy_shots"), result.EnemyStats.Shots.ToString(), Ux.Ink);
 
             y += 38.0f;
-            DrawStat(g, left, y, "ВАША ТОЧНОСТЬ", Ux.Percent(result.PlayerStats.Accuracy), accent);
-            DrawStat(g, right, y, "ТОЧНОСТЬ ИИ", Ux.Percent(result.EnemyStats.Accuracy), Ux.Coral);
+            DrawStat(g, left, y, Loc.T("result.your_accuracy"), Ux.Percent(result.PlayerStats.Accuracy), accent);
+            DrawStat(g, right, y, Loc.T("result.enemy_accuracy"), Ux.Percent(result.EnemyStats.Accuracy), Ux.Coral);
 
             y += 38.0f;
-            DrawStat(g, left, y, "ВРЕМЯ БОЯ", Ux.Duration(result.DurationSeconds), Ux.Ink);
+            DrawStat(g, left, y, Loc.T("result.battle_time"), Ux.Duration(result.DurationSeconds), Ux.Ink);
             int enemySunk = result.EnemyFleet == null ? 0 : CountSunk(result.EnemyFleet);
-            DrawStat(g, right, y, "ПОТОПЛЕНО ВАМИ", enemySunk.ToString() + " / 10", Ux.Ink);
+            DrawStat(g, right, y, Loc.T("result.sunk_by_you"), enemySunk.ToString() + " / 10", Ux.Ink);
 
-            DrawFleetRow(g, card, card.Y + 262, "ВАШ ФЛОТ", result.PlayerFleet, false);
-            DrawFleetRow(g, card, card.Y + 302, "ФЛОТ ИИ", result.EnemyFleet, true);
+            DrawFleetRow(g, card, card.Y + 262, Loc.T("result.your_fleet"), result.PlayerFleet, false);
+            DrawFleetRow(g, card, card.Y + 302, Loc.T("result.enemy_fleet"), result.EnemyFleet, true);
 
             actionRect = new RectangleF(card.X + (card.Width - 232) / 2.0f, card.Y + 362, 232, 44);
-            OverlayChrome.Button(g, actionRect, "НОВАЯ ПАРТИЯ", hoverAction, pressedAction, Ux.Accent);
+            OverlayChrome.Button(g, actionRect, Loc.T("result.new_game"), hoverAction, pressedAction, Ux.Accent);
 
-            using (SolidBrush hint = new SolidBrush(Ux.TextFaint))
-                g.DrawString("или нажмите Enter", hintFont, hint, new RectangleF(card.X, card.Y + 412, card.Width, 16), Ux.FmtCenter);
+            using (SolidBrush hint = new SolidBrush(Ux.IsLight ? Ux.TextDim : Ux.TextFaint))
+                g.DrawString(Loc.T("result.enter_hint"), hintFont, hint, new RectangleF(card.X, card.Y + 412, card.Width, 16), Ux.FmtCenter);
         }
 
         private static int CountSunk(List<ShipMark> fleet)
@@ -222,7 +222,8 @@ namespace SeaBattle
 
         private void DrawStat(Graphics g, float x, float y, string label, string value, Color valueColor)
         {
-            Ux.DrawSpaced(g, label, statLabelFont, Ux.TextFaint, x, y, 1.2f);
+            Color labelColor = Ux.IsLight ? Ux.TextDim : Ux.TextFaint;
+            Ux.DrawSpaced(g, label, statLabelFont, labelColor, x, y, 1.2f);
             using (SolidBrush brush = new SolidBrush(valueColor))
                 g.DrawString(value, statValueFont, brush, x - 1, y + 12, Ux.FmtTypographic);
         }
@@ -253,7 +254,7 @@ namespace SeaBattle
                     float gap = 1.5f;
                     float shipW = mark.Size == 1 ? 11.0f : mark.Size * seg + (mark.Size - 1) * gap;
                     RectangleF ship = new RectangleF(x, y + 1, shipW, 12.0f);
-                    Color color = mark.Sunk ? Color.FromArgb(90, 102, 66, 78) :
+                    Color color = mark.Sunk ? Ux.TinySunk :
                         (enemy ? Ux.CoralSoft : Ux.AccentSoft);
                     ShipArt.DrawTinyShip(g, ship, color, mark.Sunk);
                     x += shipW + 8.0f;
@@ -315,16 +316,15 @@ namespace SeaBattle
     /// result card and pauses the battle while it is open.
     /// </summary>
     public class HelpView : Control
-    {
-        private class RuleSection
+    {        private class RuleSection
         {
-            public string Heading;
-            public string Body;
+            public string HeadingKey;
+            public string BodyKey;
 
-            public RuleSection(string heading, string body)
+            public RuleSection(string headingKey, string bodyKey)
             {
-                Heading = heading;
-                Body = body;
+                HeadingKey = headingKey;
+                BodyKey = bodyKey;
             }
         }
 
@@ -362,13 +362,13 @@ namespace SeaBattle
 
             sections = new RuleSection[]
             {
-                new RuleSection("ЦЕЛЬ", "Потопите все 10 кораблей противника раньше, чем он уничтожит ваш флот."),
-                new RuleSection("ФЛОТ", "1 четырёхпалубный, 2 трёхпалубных, 3 двухпалубных и 4 однопалубных корабля. Корабли не могут касаться друг друга даже углами."),
-                new RuleSection("ХОД", "Кликните по клетке в секторе противника. Попадание даёт ещё один выстрел, промах передаёт ход сопернику."),
-                new RuleSection("ПОТОПЛЕНИЕ", "Вокруг уничтоженного корабля вода отмечается автоматически: корабли не могут стоять вплотную."),
-                new RuleSection("РАССТАНОВКА", "Перетащите корабль из дока на своё поле. R или правая кнопка мыши поворачивают его. Перетаскивание за пределы поля убирает корабль."),
-                new RuleSection("СОВЕТ", "Крупные корабли сложнее потопить, но и найти их проще. Меняйте расстановку между партиями."),
-                new RuleSection("КЛАВИШИ", "R — поворот, Esc — отмена, Enter — новая партия после завершения боя.")
+                new RuleSection("help.goal.heading", "help.goal.body"),
+                new RuleSection("help.fleet.heading", "help.fleet.body"),
+                new RuleSection("help.turn.heading", "help.turn.body"),
+                new RuleSection("help.sink.heading", "help.sink.body"),
+                new RuleSection("help.place.heading", "help.place.body"),
+                new RuleSection("help.tip.heading", "help.tip.body"),
+                new RuleSection("help.keys.heading", "help.keys.body")
             };
         }
 
@@ -413,7 +413,7 @@ namespace SeaBattle
             Graphics g = e.Graphics;
             float p = IntroProgress;
 
-            using (SolidBrush veil = new SolidBrush(Color.FromArgb((int)(125 * p), 4, 13, 22)))
+            using (SolidBrush veil = new SolidBrush(Color.FromArgb((int)(125 * p), Ux.ModalVeil)))
                 g.FillRectangle(veil, ClientRectangle);
 
             float cardW = 680.0f;
@@ -424,14 +424,14 @@ namespace SeaBattle
                 cardW, cardH);
 
             OverlayChrome.Card(g, card, Ux.Accent);
-            Ux.DrawSpacedCentered(g, "СПРАВКА", kickerFont, Color.FromArgb(180, Ux.Accent),
+            Ux.DrawSpacedCentered(g, Loc.T("help.kicker"), kickerFont, Color.FromArgb(180, Ux.Accent),
                 new RectangleF(card.X, card.Y + 22, card.Width, 12), 1.9f);
 
             using (SolidBrush title = new SolidBrush(Ux.Ink))
-                g.DrawString("ПРАВИЛА БОЯ", titleFont, title,
+                g.DrawString(Loc.T("help.title"), titleFont, title,
                     new RectangleF(card.X, card.Y + 38, card.Width, 36), Ux.FmtCenter);
             using (SolidBrush sub = new SolidBrush(Ux.TextDim))
-                g.DrawString("Классический морской бой", subtitleFont, sub,
+                g.DrawString(Loc.T("help.subtitle"), subtitleFont, sub,
                     new RectangleF(card.X, card.Y + 76, card.Width, 20), Ux.FmtCenter);
 
             float y = card.Y + 112.0f;
@@ -439,15 +439,15 @@ namespace SeaBattle
             float width = card.Width - 84.0f;
             for (int i = 0; i < sections.Length; i++)
             {
-                Ux.DrawSpaced(g, sections[i].Heading, headingFont, Ux.Accent, x, y, 1.5f);
+                Ux.DrawSpaced(g, Loc.T(sections[i].HeadingKey), headingFont, Ux.Accent, x, y, 1.5f);
                 y += 13.0f;
-                float bodyHeight = Ux.DrawWrappedWithWordGap(g, sections[i].Body, bodyFont, Ux.TextSoft,
+                float bodyHeight = Ux.DrawWrappedWithWordGap(g, Loc.T(sections[i].BodyKey), bodyFont, Ux.TextSoft,
                     new RectangleF(x, y, width, 300.0f), 1.5f);
                 y += bodyHeight + 8.0f;
             }
 
             RectangleF action = new RectangleF(card.X + (card.Width - 190) / 2.0f, card.Y + card.Height - 64.0f, 190, 42);
-            OverlayChrome.Button(g, action, "ПОНЯТНО", hoverAction, pressedAction, Ux.Accent);
+            OverlayChrome.Button(g, action, Loc.T("footer.done"), hoverAction, pressedAction, Ux.Accent);
             actionRect = action;
 
             closeRect = new RectangleF(card.Right - 42, card.Y + 20, 26, 26);
@@ -520,6 +520,259 @@ namespace SeaBattle
         {
             if (CloseRequested != null)
                 CloseRequested(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Language and theme selector. It is a modal-feeling overlay but all
+    /// changes are saved as soon as an option is clicked.
+    /// </summary>
+    public class SettingsView : Control
+    {
+        public delegate void OptionRequestedHandler(object sender, string option);
+
+        private readonly Font kickerFont;
+        private readonly Font titleFont;
+        private readonly Font subtitleFont;
+        private readonly Font labelFont;
+        private readonly Font optionFont;
+        private readonly Font noteFont;
+
+        private int shownAt;
+        private int hoverIndex = -1;
+        private int pressedIndex = -1;
+        private RectangleF rectEn;
+        private RectangleF rectRu;
+        private RectangleF rectDark;
+        private RectangleF rectLight;
+        private RectangleF rectDone;
+        private RectangleF rectClose;
+
+        public SettingsView()
+        {
+            SetStyle(ControlStyles.UserPaint, true);
+            SetStyle(ControlStyles.AllPaintingInWmPaint, true);
+            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+            SetStyle(ControlStyles.Selectable, true);
+            BackColor = Color.Transparent;
+            Visible = false;
+            TabStop = true;
+
+            kickerFont = Ux.Body(7.0f, FontStyle.Bold);
+            titleFont = Ux.Display(23.0f, FontStyle.Bold);
+            subtitleFont = Ux.Body(8.4f, FontStyle.Regular);
+            labelFont = Ux.Body(6.8f, FontStyle.Bold);
+            optionFont = Ux.Body(8.2f, FontStyle.Bold);
+            noteFont = Ux.Body(7.1f, FontStyle.Regular);
+        }
+
+        public event EventHandler CloseRequested;
+        public event OptionRequestedHandler OptionRequested;
+
+        public void Open()
+        {
+            shownAt = Environment.TickCount;
+            hoverIndex = -1;
+            pressedIndex = -1;
+            Visible = true;
+            BringToFront();
+            Invalidate();
+        }
+
+        public void Close()
+        {
+            Visible = false;
+        }
+
+        public bool NeedsAnimation
+        {
+            get { return Visible && IntroProgress < 0.999f; }
+        }
+
+        private float IntroProgress
+        {
+            get
+            {
+                int age = Environment.TickCount - shownAt;
+                if (age < 0) age = 0;
+                float p = age / 260.0f;
+                if (p > 1.0f) p = 1.0f;
+                return Ux.EaseOut(p);
+            }
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Ux.Prepare(e.Graphics);
+            Graphics g = e.Graphics;
+            float p = IntroProgress;
+
+            using (SolidBrush veil = new SolidBrush(Color.FromArgb((int)(125 * p), Ux.ModalVeil)))
+                g.FillRectangle(veil, ClientRectangle);
+
+            float cardW = 620.0f;
+            float cardH = 380.0f;
+            RectangleF card = new RectangleF(
+                (Width - cardW) / 2.0f,
+                (Height - cardH) / 2.0f + (1.0f - p) * 14.0f,
+                cardW, cardH);
+
+            OverlayChrome.Card(g, card, Ux.Accent);
+            Ux.DrawSpacedCentered(g, Loc.T("settings.kicker"), kickerFont,
+                Color.FromArgb(180, Ux.Accent),
+                new RectangleF(card.X, card.Y + 22, card.Width, 12), 1.9f);
+
+            using (SolidBrush title = new SolidBrush(Ux.Ink))
+                g.DrawString(Loc.T("settings.title"), titleFont, title,
+                    new RectangleF(card.X, card.Y + 38, card.Width, 36), Ux.FmtCenter);
+            using (SolidBrush sub = new SolidBrush(Ux.TextDim))
+                g.DrawString(Loc.T("settings.subtitle"), subtitleFont, sub,
+                    new RectangleF(card.X, card.Y + 76, card.Width, 20), Ux.FmtCenter);
+
+            float x = card.X + 42.0f;
+            float optionsX = card.X + 188.0f;
+            float row1 = card.Y + 142.0f;
+            float row2 = card.Y + 200.0f;
+
+            Ux.DrawSpaced(g, Loc.T("settings.language"), labelFont, Ux.TextDim, x, row1 + 13, 1.5f);
+            Ux.DrawSpaced(g, Loc.T("settings.theme"), labelFont, Ux.TextDim, x, row2 + 13, 1.5f);
+
+            rectEn = new RectangleF(optionsX, row1, 158, 40);
+            rectRu = new RectangleF(optionsX + 170, row1, 158, 40);
+            rectDark = new RectangleF(optionsX, row2, 158, 40);
+            rectLight = new RectangleF(optionsX + 170, row2, 158, 40);
+
+            DrawOption(g, rectEn, Loc.T("settings.english"), Loc.LanguageCode == "en", 0);
+            DrawOption(g, rectRu, Loc.T("settings.russian"), Loc.LanguageCode == "ru", 1);
+            DrawOption(g, rectDark, Loc.T("settings.dark"), !Ux.IsLight, 2);
+            DrawOption(g, rectLight, Loc.T("settings.light"), Ux.IsLight, 3);
+
+            using (SolidBrush note = new SolidBrush(Ux.TextDim))
+                g.DrawString(Loc.T("settings.auto_saved"), noteFont, note,
+                    new RectangleF(card.X, card.Y + 262, card.Width, 16), Ux.FmtCenter);
+
+            rectDone = new RectangleF(card.X + (card.Width - 190) / 2.0f, card.Y + 292, 190, 44);
+            OverlayChrome.Button(g, rectDone, Loc.T("settings.done"), hoverIndex == 4, pressedIndex == 4, Ux.Accent);
+
+            rectClose = new RectangleF(card.Right - 42, card.Y + 20, 26, 26);
+            if (hoverIndex == 5)
+                Ux.FillRound(g, rectClose, 13.0f, Color.FromArgb(35, Ux.Coral));
+            using (Pen pen = new Pen(hoverIndex == 5 ? Ux.Coral : Ux.TextDim, 1.4f))
+            {
+                g.DrawLine(pen, rectClose.X + 9, rectClose.Y + 9, rectClose.Right - 9, rectClose.Bottom - 9);
+                g.DrawLine(pen, rectClose.Right - 9, rectClose.Y + 9, rectClose.X + 9, rectClose.Bottom - 9);
+            }
+        }
+
+        private void DrawOption(Graphics g, RectangleF rect, string text, bool active, int index)
+        {
+            Color top;
+            Color bottom;
+            Color border;
+            Color textColor;
+
+            if (active)
+            {
+                top = Ux.PrimaryTop;
+                bottom = Ux.PrimaryBottom;
+                border = Ux.PrimaryBorder;
+                textColor = Ux.PrimaryText;
+            }
+            else
+            {
+                top = Ux.GhostTop;
+                bottom = Ux.GhostBottom;
+                border = Ux.GhostBorder;
+                textColor = Ux.GhostText;
+                if (hoverIndex == index)
+                {
+                    top = Ux.GhostHoverTop;
+                    bottom = Ux.GhostHoverBottom;
+                    border = Ux.GhostHoverBorder;
+                    textColor = Ux.GhostHoverText;
+                }
+            }
+
+            if (hoverIndex == index)
+                Ux.Glow(g, rect, 10.0f, Ux.Accent, 4, 55);
+
+            Ux.FillRoundGradient(g, rect, 10.0f, top, bottom);
+            Ux.StrokeRound(g, rect, 10.0f, border, 1.0f);
+
+            string caption = text.ToUpperInvariant();
+            float spacing = 1.2f;
+            float w = Ux.MeasureSpaced(g, caption, optionFont, spacing);
+            float h = optionFont.GetHeight(g);
+            Ux.DrawSpaced(g, caption, optionFont, textColor,
+                rect.X + (rect.Width - w) / 2.0f, rect.Y + (rect.Height - h) / 2.0f - 0.5f, spacing);
+        }
+
+        private int IndexAt(Point point)
+        {
+            if (rectEn.Contains(point)) return 0;
+            if (rectRu.Contains(point)) return 1;
+            if (rectDark.Contains(point)) return 2;
+            if (rectLight.Contains(point)) return 3;
+            if (rectDone.Contains(point)) return 4;
+            if (rectClose.Contains(point)) return 5;
+            return -1;
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            int index = IndexAt(e.Location);
+            if (index != hoverIndex)
+            {
+                hoverIndex = index;
+                Cursor = index >= 0 ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            hoverIndex = -1;
+            pressedIndex = -1;
+            Cursor = Cursors.Default;
+            Invalidate();
+            base.OnMouseLeave(e);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+            {
+                pressedIndex = IndexAt(e.Location);
+                Invalidate();
+            }
+            base.OnMouseDown(e);
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left && pressedIndex >= 0)
+            {
+                int index = IndexAt(e.Location);
+                int pressed = pressedIndex;
+                pressedIndex = -1;
+                Invalidate();
+                if (index == pressed)
+                {
+                    if (index == 0 && OptionRequested != null)
+                        OptionRequested(this, "en");
+                    else if (index == 1 && OptionRequested != null)
+                        OptionRequested(this, "ru");
+                    else if (index == 2 && OptionRequested != null)
+                        OptionRequested(this, "dark");
+                    else if (index == 3 && OptionRequested != null)
+                        OptionRequested(this, "light");
+                    else if ((index == 4 || index == 5) && CloseRequested != null)
+                        CloseRequested(this, EventArgs.Empty);
+                }
+            }
+            base.OnMouseUp(e);
         }
     }
 }
