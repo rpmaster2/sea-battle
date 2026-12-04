@@ -690,7 +690,8 @@ namespace SeaBattle
             Ux.FillRound(g, chip, 8.0f, Color.FromArgb(22, 48, 69));
             Ux.StrokeRound(g, chip, 8.0f, Color.FromArgb(36, 73, 99), 1.0f);
 
-            Ux.DrawShipGlyph(g, new RectangleF(chip.X + 9, chip.Y + 10, 16, 5), 3, Color.FromArgb(160, accent));
+            ShipArt.DrawTinyShip(g, new RectangleF(chip.X + 8, chip.Y + 9, 18, 8),
+                Color.FromArgb(190, accent), false);
             SizeF textSize = g.MeasureString(countText, countFont, PointF.Empty, Ux.FmtTypographic);
             using (SolidBrush brush = new SolidBrush(Ux.TextSoft))
             {
@@ -838,72 +839,19 @@ namespace SeaBattle
             if (ship.Horizontal)
             {
                 return new RectangleF(grid.X + ship.X * CellPitch + 3,
-                    grid.Y + ship.Y * CellPitch + 4,
-                    ship.Size * CellPitch - 6, CellPitch - 8);
+                    grid.Y + ship.Y * CellPitch + 3,
+                    ship.Size * CellPitch - 6, 26);
             }
-            return new RectangleF(grid.X + ship.X * CellPitch + 4,
+            return new RectangleF(grid.X + ship.X * CellPitch + 3,
                 grid.Y + ship.Y * CellPitch + 3,
-                CellPitch - 8, ship.Size * CellPitch - 6);
+                26, ship.Size * CellPitch - 6);
         }
 
         private void DrawShipSprite(Graphics g, Ship ship)
         {
             RectangleF r = ShipRect(ship);
-            bool sunk = ship.IsSunk;
-            Color top = sunk ? Ux.SunkTop : Ux.ShipTop;
-            Color bottom = sunk ? Ux.SunkBottom : Ux.ShipBottom;
-            Color edge = sunk ? Color.FromArgb(140, Ux.CoralDeep) : Color.FromArgb(175, 168, 255, 246);
-
-            using (GraphicsPath path = Ux.RoundRect(r, 10.0f))
-            {
-                using (LinearGradientBrush brush = new LinearGradientBrush(r, top, bottom, 90.0f))
-                    g.FillPath(brush, path);
-                using (Pen pen = new Pen(edge, 1.2f))
-                    g.DrawPath(pen, path);
-            }
-
-            RectangleF inner = r;
-            inner.Inflate(-2.0f, -2.0f);
-            Ux.StrokeRound(g, inner, 8.0f, Color.FromArgb(sunk ? 18 : 38, 255, 255, 255), 1.0f);
-
-            using (Pen deck = new Pen(Color.FromArgb(sunk ? 55 : 75, 4, 31, 42), 1.0f))
-            {
-                if (ship.Horizontal)
-                    g.DrawLine(deck, r.X + 9, r.Y + r.Height / 2, r.Right - 9, r.Y + r.Height / 2);
-                else
-                    g.DrawLine(deck, r.X + r.Width / 2, r.Y + 9, r.X + r.Width / 2, r.Bottom - 9);
-            }
-
-            int ports = ship.Size >= 4 ? 3 : (ship.Size >= 2 ? 2 : 0);
-            using (SolidBrush port = new SolidBrush(Color.FromArgb(sunk ? 75 : 105, 3, 28, 38)))
-            {
-                for (int i = 0; i < ports; i++)
-                {
-                    float p = (i + 1.0f) / (ports + 1.0f);
-                    float px;
-                    float py;
-                    if (ship.Horizontal)
-                    {
-                        px = r.X + r.Width * p;
-                        py = r.Y + r.Height / 2.0f + 0.5f;
-                    }
-                    else
-                    {
-                        px = r.X + r.Width / 2.0f;
-                        py = r.Y + r.Height * p;
-                    }
-                    g.FillEllipse(port, px - 1.2f, py - 1.2f, 2.4f, 2.4f);
-                }
-            }
-
-            // A small brighter bow keeps the silhouette readable.
-            using (SolidBrush bow = new SolidBrush(Color.FromArgb(sunk ? 60 : 130, 235, 255, 250)))
-            {
-                if (ship.Horizontal)
-                    g.FillEllipse(bow, r.Right - 11, r.Y + r.Height / 2 - 1.5f, 5, 3);
-                else
-                    g.FillEllipse(bow, r.X + r.Width / 2 - 1.5f, r.Bottom - 11, 3, 5);
-            }
+            bool flip = ShipArt.FlipFor(ship.X, ship.Y);
+            ShipArt.DrawBoardShip(g, r, ship.Size, ship.Horizontal, ship.IsSunk, flip);
         }
 
         private void DrawMarkers(Graphics g)
@@ -953,22 +901,11 @@ namespace SeaBattle
             Color color = previewValid ? Ux.Accent : Ux.Coral;
             float x = grid.X + previewCell.X * CellPitch + 3;
             float y = grid.Y + previewCell.Y * CellPitch + 3;
-            float w = previewHorizontal ? previewSize * CellPitch - 6 : CellPitch - 6;
-            float h = previewHorizontal ? CellPitch - 6 : previewSize * CellPitch - 6;
+            float w = previewHorizontal ? previewSize * CellPitch - 6 : 26;
+            float h = previewHorizontal ? 26 : previewSize * CellPitch - 6;
             RectangleF r = new RectangleF(x, y, w, h);
-
-            Ux.FillRound(g, r, 9.0f, Color.FromArgb(55, color));
-            Ux.StrokeRound(g, r, 9.0f, Color.FromArgb(220, color), 1.6f);
-            using (SolidBrush line = new SolidBrush(Color.FromArgb(70, color)))
-            {
-                for (int i = 1; i < previewSize; i++)
-                {
-                    if (previewHorizontal)
-                        g.FillRectangle(line, x + i * CellPitch - 3, y + 5, 1, h - 10);
-                    else
-                        g.FillRectangle(line, x + 5, y + i * CellPitch - 3, w - 10, 1);
-                }
-            }
+            bool flip = ShipArt.FlipFor(previewCell.X, previewCell.Y);
+            ShipArt.DrawGhost(g, r, previewSize, previewHorizontal, flip, color);
         }
 
         private void DrawTarget(Graphics g)
@@ -1367,21 +1304,7 @@ namespace SeaBattle
 
                     RectangleF ship = new RectangleF(x + 7, y + 5, shipW, 14);
                     Color shipColor = hover ? Ux.AccentSoft : Color.FromArgb(177, 205, 218);
-                    Ux.FillRound(g, ship, 7.0f, shipColor);
-                    using (SolidBrush sep = new SolidBrush(Color.FromArgb(145, Ux.PanelSolid)))
-                    {
-                        for (int s = 1; s < size; s++)
-                        {
-                            float sx = ship.X + s * 17 + (s - 1) * 2 + 1;
-                            g.FillRectangle(sep, sx, ship.Y + 2, 1, ship.Height - 4);
-                        }
-                    }
-                    using (SolidBrush port = new SolidBrush(Color.FromArgb(130, 11, 30, 46)))
-                    {
-                        float py = ship.Y + ship.Height / 2.0f;
-                        float px = ship.X + ship.Width * 0.66f;
-                        g.FillEllipse(port, px - 1, py - 1, 2, 2);
-                    }
+                    ShipArt.DrawChipShip(g, ship, size, shipColor, hover);
 
                     chipRects.Add(chip);
                     chipSizes.Add(size);

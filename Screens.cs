@@ -249,20 +249,13 @@ namespace SeaBattle
                 for (int i = 0; i < fleet.Count; i++)
                 {
                     ShipMark mark = fleet[i];
-                    float seg = 7.0f;
+                    float seg = 8.0f;
                     float gap = 1.5f;
-                    float shipW = mark.Size == 1 ? 9.0f : mark.Size * seg + (mark.Size - 1) * gap;
-                    RectangleF ship = new RectangleF(x, y + 2, shipW, 8.0f);
+                    float shipW = mark.Size == 1 ? 11.0f : mark.Size * seg + (mark.Size - 1) * gap;
+                    RectangleF ship = new RectangleF(x, y + 1, shipW, 12.0f);
                     Color color = mark.Sunk ? Color.FromArgb(90, 102, 66, 78) :
                         (enemy ? Ux.CoralSoft : Ux.AccentSoft);
-                    Ux.FillRound(g, ship, 3.0f, color);
-                    if (mark.Sunk)
-                    {
-                        using (Pen cross = new Pen(Color.FromArgb(120, Ux.Coral), 1.0f))
-                        {
-                            g.DrawLine(cross, ship.X + 2, ship.Y + 4.0f, ship.Right - 2, ship.Y + 4.0f);
-                        }
-                    }
+                    ShipArt.DrawTinyShip(g, ship, color, mark.Sunk);
                     x += shipW + 8.0f;
                 }
             }
