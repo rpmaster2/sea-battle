@@ -1,0 +1,12 @@
+# Build and IDE by-products
+*.pdb
+*.suo
+*.user
+.vs/
+bin/
+obj/
+preview/
+
+# Temporary test builds
+SeaBattle_v20_test.exe
+SeaBattle_test*.exe
