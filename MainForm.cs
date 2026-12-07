@@ -560,6 +560,10 @@ namespace SeaBattle
                 playerStats.Hits++;
 
             boardEnemy.AddShotEffect(p, result != ShotResult.Miss, result == ShotResult.Sunk);
+            if (result == ShotResult.Hit || result == ShotResult.Sunk)
+                SoundFx.PlayHit();
+            else if (result == ShotResult.Miss)
+                SoundFx.PlayMiss();
             UpdateBattleUi();
 
             string coord = Board.Coord(p.X, p.Y);
@@ -857,6 +861,10 @@ namespace SeaBattle
             lastAiY = aiTargetY;
 
             boardPlayer.AddShotEffect(new Point(aiTargetX, aiTargetY), hit, result == ShotResult.Sunk);
+            if (hit)
+                SoundFx.PlayHit();
+            else
+                SoundFx.PlayMiss();
             UpdateBattleUi();
 
             string coord = Board.Coord(aiTargetX, aiTargetY);
@@ -1321,11 +1329,13 @@ namespace SeaBattle
             }
             if (!dragging && e.Button == MouseButtons.Left && settingsRect.Contains(e.Location))
             {
+                SoundFx.PlayClick();
                 ToggleSettings();
                 return;
             }
             if (!dragging && e.Button == MouseButtons.Left && helpRect.Contains(e.Location))
             {
+                SoundFx.PlayClick();
                 ToggleHelp();
                 return;
             }
@@ -1471,6 +1481,7 @@ namespace SeaBattle
                     backgroundCache.Dispose();
                     backgroundCache = null;
                 }
+                SoundFx.Shutdown();
             }
             base.Dispose(disposing);
         }

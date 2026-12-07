@@ -305,7 +305,10 @@ namespace SeaBattle
                 pressedAction = false;
                 Invalidate();
                 if (actionReady && actionRect.Contains(e.Location) && NewGameRequested != null)
+                {
+                    SoundFx.PlayClick();
                     NewGameRequested(this, EventArgs.Empty);
+                }
             }
             base.OnMouseUp(e);
         }
@@ -502,6 +505,7 @@ namespace SeaBattle
             {
                 if (closeRect.Contains(e.Location))
                 {
+                    SoundFx.PlayClick();
                     RequestClose();
                     return;
                 }
@@ -510,7 +514,10 @@ namespace SeaBattle
                     pressedAction = false;
                     Invalidate();
                     if (actionRect.Contains(e.Location))
+                    {
+                        SoundFx.PlayClick();
                         RequestClose();
+                    }
                 }
             }
             base.OnMouseUp(e);
@@ -760,6 +767,7 @@ namespace SeaBattle
                 Invalidate();
                 if (index == pressed)
                 {
+                    SoundFx.PlayClick();
                     if (index == 0 && OptionRequested != null)
                         OptionRequested(this, "en");
                     else if (index == 1 && OptionRequested != null)

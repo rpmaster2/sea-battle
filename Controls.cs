@@ -188,7 +188,10 @@ namespace SeaBattle
                 pressed = false;
                 Invalidate();
                 if (ClientRectangle.Contains(e.Location))
+                {
+                    SoundFx.PlayClick();
                     OnClick(EventArgs.Empty);
+                }
             }
             else
             {
@@ -222,6 +225,7 @@ namespace SeaBattle
             {
                 pressed = false;
                 Invalidate();
+                SoundFx.PlayClick();
                 OnClick(EventArgs.Empty);
                 e.Handled = true;
             }

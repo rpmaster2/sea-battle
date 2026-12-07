@@ -10,7 +10,7 @@ set ICON=
 if exist app.ico set ICON=/win32icon:app.ico
 
 echo Compiling with "%CSC%"
-"%CSC%" /nologo /target:winexe /optimize+ /codepage:65001 %ICON% /out:SeaBattle.exe Program.cs AppSettings.cs Loc.cs Game.cs Ux.cs Controls.cs Screens.cs MainForm.cs ShipArt.cs /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll
+"%CSC%" /nologo /target:winexe /optimize+ /codepage:65001 %ICON% /out:SeaBattle.exe /resource:sounds\hit.wav,SeaBattle.Sounds.hit.wav /resource:sounds\miss.wav,SeaBattle.Sounds.miss.wav /resource:sounds\click.wav,SeaBattle.Sounds.click.wav Program.cs AppSettings.cs Loc.cs Game.cs Ux.cs Controls.cs Screens.cs MainForm.cs ShipArt.cs SoundFx.cs /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll
 if errorlevel 1 goto failed
 
 echo.
@@ -27,3 +27,4 @@ exit /b 1
 echo.
 echo Build failed.
 exit /b 1
+

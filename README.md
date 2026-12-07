@@ -36,6 +36,7 @@ A classic Battleship game with a modern interface, dark and light themes, Englis
 - Classic rules: 10 × 10 board, fleet of 1×4 + 2×3 + 3×2 + 4×1. Ships cannot touch, even diagonally.
 - A hit grants another shot; a miss passes the turn.
 - Detailed top-down ship art: pointed bow, deck, bridge, turrets, funnels and lifeboats. Sunk ships darken and show damage.
+- Recorded CC0 hit, splash and UI click sounds, embedded in the executable.
 - Two themes: **Dark** and **Light**.
 - Two languages: **English** and **Русский**. English is the default.
 - Language and theme are saved between launches.
@@ -129,6 +130,8 @@ Verified with:
 | `Ux.cs` | theme palettes, fonts, GDI+ helpers |
 | `Controls.cs` | board, ship dock, buttons |
 | `ShipArt.cs` | top-down ship artwork |
+| `SoundFx.cs` | loads embedded sound effects |
+| `sounds/` | CC0 hit, splash and click recordings |
 | `Screens.cs` | result, rules, settings |
 | `MainForm.cs` | game loop and layout |
 | `build.bat` | build script |
@@ -139,6 +142,8 @@ The compiled `SeaBattle.exe` is not stored in the repository; build it with `bui
 ## License
 
 Released under the **MIT License** — see [LICENSE](LICENSE).
+
+Sound effects are CC0 recordings from BigSoundBank — see [sounds/CREDITS.md](sounds/CREDITS.md).
 
 ---
 
@@ -156,6 +161,7 @@ Released under the **MIT License** — see [LICENSE](LICENSE).
 - Классические правила: поле 10 × 10, флот 1×4 + 2×3 + 3×2 + 4×1, корабли не касаются даже углами.
 - Попадание даёт дополнительный выстрел, промах передаёт ход.
 - Детальная графика кораблей сверху: острый нос, палуба, рубка, башни, трубы и шлюпки. Потопленные корабли темнеют и получают пробоины.
+- Записанные CC0-звуки попадания, всплеска и кликов интерфейса, встроенные в `.exe`.
 - Две темы: **Dark** и **Light**.
 - Два языка: **English** и **Русский**. По умолчанию — английский.
 - Сохранение языка и темы между запусками.
@@ -249,6 +255,8 @@ build.bat
 | `Ux.cs` | палитры тем, шрифты, GDI+-помощники |
 | `Controls.cs` | поле, док кораблей, кнопки |
 | `ShipArt.cs` | отрисовка кораблей |
+| `SoundFx.cs` | загрузка встроенных звуков |
+| `sounds/` | CC0-записи попадания, всплеска и кликов |
 | `Screens.cs` | результат, правила, настройки |
 | `MainForm.cs` | игровой цикл и компоновка |
 | `build.bat` | сборка |
@@ -259,6 +267,8 @@ build.bat
 ## Лицензия
 
 Проект распространяется по лицензии **MIT** — см. [LICENSE](LICENSE).
+
+Звуки — CC0-записи BigSoundBank, подробности в [sounds/CREDITS.md](sounds/CREDITS.md).
 
 ---
 
