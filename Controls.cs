@@ -489,6 +489,11 @@ namespace SeaBattle
             Invalidate();
         }
 
+        public bool NeedsAnimation
+        {
+            get { return effects.Count > 0 || hasTarget; }
+        }
+
         public bool CellAtScreen(Point screenPoint, out Point cell)
         {
             Point p = PointToClient(screenPoint);

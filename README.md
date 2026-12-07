@@ -42,6 +42,7 @@ A classic Battleship game with a modern interface, dark and light themes, Englis
 - Language and theme are saved between launches.
 - Probability-density AI that only uses visible information. It clears a board in about 54 shots on average.
 - Rules screen, result screen, new-game confirmation and keyboard shortcuts.
+- Smooth animations with low idle CPU load: only the active board is repainted.
 - No external libraries or installer: just an `.exe` and a config file.
 
 ## Screenshots
@@ -167,6 +168,7 @@ Sound effects are CC0 recordings from BigSoundBank — see [sounds/CREDITS.md](s
 - Сохранение языка и темы между запусками.
 - ИИ на вероятностной карте размещений: не подглядывает за кораблями и в среднем завершает партию за ~54 выстрела.
 - Экран правил, экран результата, подтверждение новой игры, горячие клавиши.
+- Плавная анимация при низкой нагрузке на процессор: перерисовывается только активное поле.
 - Никаких внешних библиотек и установщика — один `.exe` и конфиг.
 
 ## Скриншоты

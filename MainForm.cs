@@ -1276,10 +1276,20 @@ namespace SeaBattle
 
             if (!resultView.Visible)
             {
-                boardPlayer.Invalidate();
-                boardEnemy.Invalidate();
+                // Active board idles at ~20 fps (4 of every 5 timer ticks).
+                bool slowTick = (tickCounter % 5) != 4;
+                if (boardPlayer.NeedsAnimation)
+                    boardPlayer.Invalidate();
+                else if (slowTick && (phase == Phase.AiThinking || phase == Phase.AiAiming || phase == Phase.AiAfterShot))
+                    boardPlayer.Invalidate();
+
+                if (boardEnemy.NeedsAnimation)
+                    boardEnemy.Invalidate();
+                else if (slowTick && (phase == Phase.Placement || phase == Phase.PlayerTurn))
+                    boardEnemy.Invalidate();
             }
-            if (footer.Visible && (tickCounter % 3) == 0)
+            if (footer.Visible && (phase == Phase.AiThinking || phase == Phase.AiAiming || phase == Phase.AiAfterShot)
+                && (tickCounter % 3) == 0)
                 footer.Invalidate();
             if (resultView.Visible && resultView.NeedsAnimation)
                 resultView.Invalidate();
